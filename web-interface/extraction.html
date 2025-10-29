@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Extraction - REAPER Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0d0d0d;
+            --secondary-bg: #1a1a1a;
+            --accent-cyan: #00d4ff;
+            --tactical-blue: #2d5a87;
+            --steel-gray: #4a5568;
+            --warning-amber: #ffab00;
+            --critical-red: #dc2626;
+            --success-emerald: #10b981;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .terminal-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .matrix-bg {
+            background: linear-gradient(rgba(13, 13, 13, 0.9), rgba(0, 0, 0, 0.95)), url('resources/matrix-bg.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(45, 90, 135, 0.3);
+            border-radius: 8px;
+        }
+        
+        .tool-card {
+            background: rgba(26, 26, 26, 0.9);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .tool-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-cyan);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-emerald);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--tactical-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .status-scanning { color: var(--warning-amber); }
+        .status-complete { color: var(--success-emerald); }
+        .status-error { color: var(--critical-red); }
+        
+        .progress-bar {
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="orbitron text-2xl font-bold gradient-text">REAPER</a>
+                    <div class="status-indicator"></div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-300 hover:text-cyan-400">Terminal</a>
+                    <a href="assault.html" class="nav-link text-gray-300 hover:text-cyan-400">Assault</a>
+                    <a href="exploits.html" class="nav-link text-gray-300 hover:text-cyan-400">Exploits</a>
+                    <a href="cloaking.html" class="nav-link text-gray-300 hover:text-cyan-400">Cloaking</a>
+                    <a href="extraction.html" class="nav-link text-cyan-400 font-medium">Extraction</a>
+                    <a href="knowledge.html" class="nav-link text-gray-300 hover:text-cyan-400">Knowledge</a>
+                    <a href="../scripts/" class="nav-link text-gray-300 hover:text-cyan-400">Scripts</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-400">156 Tools</div>
+                    <div class="status-indicator"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="matrix-bg pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <h1 class="orbitron text-5xl font-black mb-4 gradient-text">DATA EXTRACTION</h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Advanced information gathering and forensic analysis tools for comprehensive data acquisition
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Dashboard -->
+    <section class="py-12 bg-black">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div class="glass-panel p-6 text-center scroll-reveal">
+                    <div class="text-3xl font-bold text-blue-400 mb-2">2.3TB</div>
+                    <div class="text-gray-400">Data Extracted</div>
+                </div>
+                <div class="glass-panel p-6 text-center scroll-reveal">
+                    <div class="text-3xl font-bold text-cyan-400 mb-2">847</div>
+                    <div class="text-gray-400">Active Sources</div>
+                </div>
+                <div class="glass-panel p-6 text-center scroll-reveal">
+                    <div class="text-3xl font-bold text-green-400 mb-2">156</div>
+                    <div class="text-gray-400">Available Tools</div>
+                </div>
+                <div class="glass-panel p-6 text-center scroll-reveal">
+                    <div class="text-3xl font-bold text-yellow-400 mb-2">23</div>
+                    <div class="text-gray-400">Output Formats</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Active Operations -->
+    <section class="py-20 bg-black">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="orbitron text-4xl font-bold mb-4 gradient-text">Active Operations</h2>
+                <p class="text-gray-300 text-lg max-w-3xl mx-auto">
+                    Real-time monitoring of ongoing data extraction and analysis operations
+                </p>
+            </div>
+            
+            <div class="glass-panel p-8 scroll-reveal">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-gray-800 p-6 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-blue-400">Network Reconnaissance</h3>
+                            <span class="status-scanning font-medium">SCANNING</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Progress:</span>
+                                <span class="text-cyan-400">67%</span>
+                            </div>
+                            <div class="progress-bar h-2">
+                                <div class="progress-fill" style="width: 67%"></div>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Hosts Found:</span>
+                                <span class="text-green-400">1,247</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Services:</span>
+                                <span class="text-yellow-400">89</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 p-6 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-blue-400">Web Data Mining</h3>
+                            <span class="status-complete font-medium">COMPLETE</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Pages Analyzed:</span>
+                                <span class="text-cyan-400">15,847</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Data Points:</span>
+                                <span class="text-green-400">2.3M</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Files Extracted:</span>
+                                <span class="text-yellow-400">1,456</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Processing Time:</span>
+                                <span class="text-purple-400">2h 34m</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 p-6 rounded-lg">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-blue-400">Database Analysis</h3>
+                            <span class="status-scanning font-medium">ANALYZING</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Progress:</span>
+                                <span class="text-cyan-400">23%</span>
+                            </div>
+                            <div class="progress-bar h-2">
+                                <div class="progress-fill" style="width: 23%"></div>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Records:</span>
+                                <span class="text-green-400">847K</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Tables:</span>
+                                <span class="text-yellow-400">156</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tools Grid -->
+    <section class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="orbitron text-4xl font-bold mb-4 gradient-text">Extraction Tools</h2>
+                <p class="text-gray-300 text-lg max-w-3xl mx-auto">
+                    Comprehensive suite of data gathering and forensic analysis tools
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Network Reconnaissance -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">Network Recon</h3>
+                            <p class="text-sm text-gray-400">Discovery & Mapping</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Comprehensive network topology discovery with service enumeration and vulnerability correlation.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Hosts/Min:</span>
+                            <span class="text-cyan-400">1,000</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Protocols:</span>
+                            <span class="text-green-400">15</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Accuracy:</span>
+                            <span class="text-yellow-400">99.7%</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="network-recon">
+                        Start Scan
+                    </button>
+                </div>
+
+                <!-- Web Scraper -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">Web Scraper</h3>
+                            <p class="text-sm text-gray-400">Automated Extraction</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Intelligent web content extraction with JavaScript rendering and anti-bot detection bypass.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Pages/Min:</span>
+                            <span class="text-cyan-400">500</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">JS Support:</span>
+                            <span class="text-green-400">Full</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Bypass Rate:</span>
+                            <span class="text-yellow-400">94%</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="web-scraper">
+                        Start Scraping
+                    </button>
+                </div>
+
+                <!-- Database Extractor -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">DB Extractor</h3>
+                            <p class="text-sm text-gray-400">Database Analysis</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Universal database extraction supporting 15+ database systems with schema analysis and data export.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">DB Types:</span>
+                            <span class="text-cyan-400">15+</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Records/Min:</span>
+                            <span class="text-green-400">100K</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Export Formats:</span>
+                            <span class="text-yellow-400">12</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="db-extractor">
+                        Connect DB
+                    </button>
+                </div>
+
+                <!-- File Carver -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">File Carver</h3>
+                            <p class="text-sm text-gray-400">Digital Forensics</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Advanced file carving with signature-based recovery supporting 200+ file formats from raw disk images.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">File Types:</span>
+                            <span class="text-cyan-400">200+</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Recovery Rate:</span>
+                            <span class="text-green-400">87%</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Speed:</span>
+                            <span class="text-yellow-400">2GB/min</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="file-carver">
+                        Start Carving
+                    </button>
+                </div>
+
+                <!-- Memory Analyzer -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">Memory Analyzer</h3>
+                            <p class="text-sm text-gray-400">RAM Analysis</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Volatile memory analysis with process enumeration and malware detection from system RAM dumps.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Processes:</span>
+                            <span class="text-cyan-400">847</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Malware Detected:</span>
+                            <span class="text-green-400">3</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Analysis Speed:</span>
+                            <span class="text-yellow-400">8GB/min</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="memory-analyzer">
+                        Analyze Memory
+                    </button>
+                </div>
+
+                <!-- Social Media Harvester -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">Social Harvester</h3>
+                            <p class="text-sm text-gray-400">OSINT Collection</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Comprehensive social media intelligence gathering with profile analysis and relationship mapping.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Platforms:</span>
+                            <span class="text-cyan-400">15</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Profiles/Hour:</span>
+                            <span class="text-green-400">500</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Data Points:</span>
+                            <span class="text-yellow-400">47</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="social-harvester">
+                        Start Harvest
+                    </button>
+                </div>
+
+                <!-- Cloud Extractor -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M5.5 16a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 16h-8z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">Cloud Extractor</h3>
+                            <p class="text-sm text-gray-400">Cloud Storage</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Multi-cloud storage analysis with metadata extraction and file indexing across 12 cloud platforms.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Platforms:</span>
+                            <span class="text-cyan-400">12</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Indexing Speed:</span>
+                            <span class="text-green-400">10K files/min</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Metadata:</span>
+                            <span class="text-yellow-400">Full</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="cloud-extractor">
+                        Connect Cloud
+                    </button>
+                </div>
+
+                <!-- Network Sniffer -->
+                <div class="tool-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">Packet Sniffer</h3>
+                            <p class="text-sm text-gray-400">Network Analysis</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">Real-time network traffic analysis with protocol decoding and payload extraction capabilities.</p>
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Protocols:</span>
+                            <span class="text-cyan-400">50+</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Throughput:</span>
+                            <span class="text-green-400">10Gbps</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Real-time:</span>
+                            <span class="text-yellow-400">Yes</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded transition-colors execute-tool" data-tool="packet-sniffer">
+                        Start Capture
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Data Visualization -->
+    <section class="py-20 bg-black">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="orbitron text-4xl font-bold mb-4 gradient-text">Analysis Dashboard</h2>
+                <p class="text-gray-300 text-lg max-w-3xl mx-auto">
+                    Real-time visualization of extracted data and analysis results
+                </p>
+            </div>
+            
+            <div class="glass-panel p-8 scroll-reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-blue-400 mb-4">Data Sources Distribution</h3>
+                        <div id="sources-chart" style="height: 300px;"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-blue-400 mb-4">Extraction Timeline</h3>
+                        <div id="timeline-chart" style="height: 300px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-gray-900 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <div class="orbitron text-2xl font-bold gradient-text mb-4">REAPER</div>
+                <p class="text-gray-400 mb-6">Advanced Cybersecurity Platform for Security Professionals</p>
+                <div class="text-sm text-gray-500">
+                    © 2025 REAPER Security Platform. For authorized security research and penetration testing only.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeScrollReveal();
+            initializeToolExecution();
+            initializeCharts();
+            simulateProgress();
+        });
+
+        // Scroll reveal animation
+        function initializeScrollReveal() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Tool execution simulation
+        function initializeToolExecution() {
+            const executeButtons = document.querySelectorAll('.execute-tool');
+            
+            executeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const toolName = this.dataset.tool;
+                    const originalText = this.textContent;
+                    
+                    // Show loading state
+                    this.textContent = 'Processing...';
+                    this.disabled = true;
+                    
+                    // Simulate execution
+                    setTimeout(() => {
+                        alert(`${toolName} executed successfully!\n\nThis is a simulation. In a real environment, this would run the actual data extraction tool and provide detailed results.`);
+                        
+                        // Reset button
+                        this.textContent = originalText;
+                        this.disabled = false;
+                        
+                        // Add to execution log
+                        console.log(`Tool executed: ${toolName} at ${new Date().toISOString()}`);
+                    }, 2500);
+                });
+            });
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Sources distribution chart
+            const sourcesChart = echarts.init(document.getElementById('sources-chart'));
+            const sourcesOption = {
+                backgroundColor: 'transparent',
+                textStyle: { color: '#ffffff' },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(26, 26, 26, 0.9)',
+                    borderColor: '#2d5a87',
+                    textStyle: { color: '#ffffff' }
+                },
+                series: [{
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    data: [
+                        { value: 35, name: 'Web Sources', itemStyle: { color: '#3b82f6' } },
+                        { value: 25, name: 'Databases', itemStyle: { color: '#06b6d4' } },
+                        { value: 20, name: 'Social Media', itemStyle: { color: '#10b981' } },
+                        { value: 15, name: 'Network Traffic', itemStyle: { color: '#f59e0b' } },
+                        { value: 5, name: 'Cloud Storage', itemStyle: { color: '#8b5cf6' } }
+                    ],
+                    label: { color: '#ffffff' }
+                }]
+            };
+            sourcesChart.setOption(sourcesOption);
+
+            // Timeline chart
+            const timelineChart = echarts.init(document.getElementById('timeline-chart'));
+            const hours = [];
+            const extractedData = [];
+            
+            for (let i = 23; i >= 0; i--) {
+                const hour = new Date();
+                hour.setHours(hour.getHours() - i);
+                hours.push(hour.getHours() + ':00');
+                extractedData.push(Math.floor(Math.random() * 50) + 10);
+            }
+
+            const timelineOption = {
+                backgroundColor: 'transparent',
+                textStyle: { color: '#ffffff' },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(26, 26, 26, 0.9)',
+                    borderColor: '#2d5a87',
+                    textStyle: { color: '#ffffff' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: hours,
+                    axisLine: { lineStyle: { color: '#4a5568' } },
+                    axisLabel: { color: '#ffffff' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#4a5568' } },
+                    axisLabel: { color: '#ffffff' },
+                    splitLine: { lineStyle: { color: '#2d5a87', opacity: 0.3 } }
+                },
+                series: [{
+                    data: extractedData,
+                    type: 'line',
+                    smooth: true,
+                    lineStyle: { color: '#3b82f6' },
+                    itemStyle: { color: '#3b82f6' },
+                    areaStyle: {
+                        color: {
+                            type: 'linear',
+                            x: 0, y: 0, x2: 0, y2: 1,
+                            colorStops: [
+                                { offset: 0, color: 'rgba(59, 130, 246, 0.3)' },
+                                { offset: 1, color: 'rgba(59, 130, 246, 0.05)' }
+                            ]
+                        }
+                    }
+                }]
+            };
+            timelineChart.setOption(timelineOption);
+
+            // Resize charts on window resize
+            window.addEventListener('resize', () => {
+                sourcesChart.resize();
+                timelineChart.resize();
+            });
+        }
+
+        // Simulate progress updates
+        function simulateProgress() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            
+            setInterval(() => {
+                progressBars.forEach(bar => {
+                    const currentWidth = parseInt(bar.style.width) || 0;
+                    if (currentWidth < 100) {
+                        const newWidth = Math.min(currentWidth + Math.random() * 5, 100);
+                        bar.style.width = newWidth + '%';
+                        
+                        // Update the percentage text
+                        const card = bar.closest('.bg-gray-800');
+                        const progressText = card.querySelector('.text-cyan-400');
+                        if (progressText && progressText.textContent.includes('%')) {
+                            progressText.textContent = Math.round(newWidth) + '%';
+                        }
+                    }
+                });
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

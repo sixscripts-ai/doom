@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKReaper Script Repository</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 40px;
+        }
+        .title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 18px;
+            color: #cccccc;
+            margin-bottom: 40px;
+        }
+        .interface-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .interface-card {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+        .interface-card:hover {
+            background: #333;
+            border-color: #666;
+        }
+        .card-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #00d4ff;
+        }
+        .card-description {
+            color: #aaa;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .card-link {
+            display: inline-block;
+            background: #00d4ff;
+            color: #000;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .card-link:hover {
+            background: #00b8e6;
+        }
+        .info-section {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: left;
+        }
+        .info-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        .info-column h4 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+        .info-column ul {
+            list-style: none;
+            padding: 0;
+        }
+        .info-column li {
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        @media (max-width: 768px) {
+            .interface-grid, .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">OKReaper</h1>
+            <p class="subtitle">Script Repository & Security Platform</p>
+        </div>
+
+        <div class="interface-grid">
+            <div class="interface-card">
+                <h2 class="card-title">REAPER Platform</h2>
+                <p class="card-description">
+                    Advanced security web interface with interactive terminal and organized script libraries
+                </p>
+                <a href="/web-interface/" class="card-link">Launch REAPER</a>
+            </div>
+
+            <div class="interface-card">
+                <h2 class="card-title">Script Library</h2>
+                <p class="card-description">
+                    Browse and manage the organized collection of security scripts and tools
+                </p>
+                <a href="/scripts/" class="card-link">Browse Scripts</a>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3 class="info-title">Repository Structure</h3>
+            <div class="info-grid">
+                <div class="info-column">
+                    <h4>Language Categories</h4>
+                    <ul>
+                        <li>• Bash Scripts</li>
+                        <li>• Python Scripts</li>
+                        <li>• PowerShell Scripts</li>
+                        <li>• Batch Files</li>
+                    </ul>
+                </div>
+                <div class="info-column">
+                    <h4>Functional Categories</h4>
+                    <ul>
+                        <li>• Cloaking Tools</li>
+                        <li>• Data Extraction</li>
+                        <li>• Network Analysis</li>
+                        <li>• System Tools</li>
+                        <li>• Web Security</li>
+                    </ul>
+                </div>
+                <div class="info-column">
+                    <h4>Additional Resources</h4>
+                    <ul>
+                        <li>• Documentation</li>
+                        <li>• Examples</li>
+                        <li>• Testing Tools</li>
+                        <li>• Utilities</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

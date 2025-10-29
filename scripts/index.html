@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script Library - REAPER Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0d0d0d;
+            --secondary-bg: #1a1a1a;
+            --accent-cyan: #00d4ff;
+            --tactical-blue: #2d5a87;
+            --steel-gray: #4a5568;
+            --warning-amber: #ffab00;
+            --critical-red: #dc2626;
+            --success-green: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: #ffffff;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .orbitron {
+            font-family: 'Orbitron', monospace;
+        }
+
+        .jetbrains {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-cyan), #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .script-card {
+            background: linear-gradient(135deg, var(--secondary-bg), #262626);
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .script-card:hover {
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.1);
+        }
+
+        .code-block {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #e5e5e5;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .terminal-command {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent-cyan);
+            margin: 8px 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .terminal-command:hover {
+            background: #222;
+            border-color: var(--accent-cyan);
+        }
+
+        .terminal-command::before {
+            content: "$ ";
+            color: var(--success-green);
+            font-weight: bold;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, var(--accent-cyan), #0099cc);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 8px 8px 8px 0;
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #0099cc, var(--accent-cyan));
+            transform: translateY(-1px);
+        }
+
+        .copy-success {
+            background: var(--success-green) !important;
+        }
+
+        .nav-link {
+            color: #9ca3af;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .category-filter {
+            background: var(--secondary-bg);
+            border: 1px solid #333;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-filter:hover, .category-filter.active {
+            background: var(--accent-cyan);
+            color: black;
+        }
+
+        .search-box {
+            background: var(--secondary-bg);
+            border: 1px solid #333;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.1);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="bg-black/50 backdrop-blur-sm border-b border-gray-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-8">
+                    <div class="orbitron text-xl font-bold gradient-text">REAPER</div>
+                    <div class="hidden md:flex space-x-4">
+                        <a href="../web-interface/" class="nav-link">Dashboard</a>
+                        <a href="../web-interface/terminal.html" class="nav-link">Terminal</a>
+                        <a href="./" class="nav-link text-cyan-400">Scripts</a>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-400">
+                    Script Library v2.1
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold gradient-text mb-4">Script Library</h1>
+            <p class="text-gray-400 text-lg">Ready-to-use cybersecurity scripts with terminal commands</p>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="mb-8">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <input type="text" id="searchBox" class="search-box md:w-96" placeholder="Search scripts...">
+                <div class="flex flex-wrap gap-2">
+                    <button class="category-filter active" data-category="all">All</button>
+                    <button class="category-filter" data-category="network">Network</button>
+                    <button class="category-filter" data-category="web">Web Security</button>
+                    <button class="category-filter" data-category="system">System</button>
+                    <button class="category-filter" data-category="recon">Reconnaissance</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scripts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Network Port Scanner -->
+            <div class="script-card p-6 rounded-lg" data-category="network">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-xl font-bold text-cyan-400">Network Port Scanner</h4>
+                    <span class="text-xs bg-blue-600 text-white px-2 py-1 rounded">Network</span>
+                </div>
+                <p class="text-gray-400 text-sm mb-4">Advanced TCP port scanner with service detection and threading for fast scanning.</p>
+                
+                <div class="mb-4">
+                    <h5 class="text-sm font-semibold text-cyan-300 mb-2">Terminal Commands:</h5>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('nmap -sS -O -A 192.168.1.1')">
+                        nmap -sS -O -A 192.168.1.1
+                        <span class="tooltiptext">SYN scan with OS detection and service enumeration</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('nmap -p- --min-rate 1000 192.168.1.1')">
+                        nmap -p- --min-rate 1000 192.168.1.1
+                        <span class="tooltiptext">Fast scan all ports</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('nmap -sU --top-ports 100 192.168.1.1')">
+                        nmap -sU --top-ports 100 192.168.1.1
+                        <span class="tooltiptext">UDP scan top 100 ports</span>
+                    </div>
+                </div>
+
+                <button class="copy-btn" onclick="copyScript('port-scanner')">Copy Python Script</button>
+                <div class="code-block" id="port-scanner-code">#!/usr/bin/env python3
+import socket
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+
+class PortScanner:
+    def __init__(self, target):
+        self.target = target
+        self.open_ports = []
+        self.common_services = {
+            21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP',
+            53: 'DNS', 80: 'HTTP', 110: 'POP3', 135: 'MSRPC',
+            139: 'NetBIOS', 143: 'IMAP', 443: 'HTTPS', 445: 'SMB',
+            993: 'IMAPS', 995: 'POP3S', 3389: 'RDP', 5432: 'PostgreSQL'
+        }
+    
+    def scan_port(self, port):
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(1)
+            result = sock.connect_ex((self.target, port))
+            
+            if result == 0:
+                service = self.common_services.get(port, 'Unknown')
+                self.open_ports.append({'port': port, 'service': service})
+                print(f"[+] Port {port} ({service}) - OPEN")
+            sock.close()
+        except Exception as e:
+            pass
+    
+    def scan_range(self, start_port, end_port, threads=100):
+        print(f"[*] Starting port scan on {self.target}")
+        print(f"[*] Scanning ports {start_port}-{end_port}")
+        print(f"[*] Started at {datetime.now()}")
+        
+        with ThreadPoolExecutor(max_workers=threads) as executor:
+            executor.map(self.scan_port, range(start_port, end_port + 1))
+        
+        print(f"\n[*] Scan completed at {datetime.now()}")
+        print(f"[*] Found {len(self.open_ports)} open ports")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Usage: python3 port_scanner.py <target_ip>")
+        sys.exit(1)
+    
+    target = sys.argv[1]
+    scanner = PortScanner(target)
+    scanner.scan_range(1, 1000)  # Scan ports 1-1000</div>
+            </div>
+
+            <!-- Web Security Tester -->
+            <div class="script-card p-6 rounded-lg" data-category="web">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-xl font-bold text-cyan-400">Web Security Tester</h4>
+                    <span class="text-xs bg-red-600 text-white px-2 py-1 rounded">Web Security</span>
+                </div>
+                <p class="text-gray-400 text-sm mb-4">Comprehensive web application security testing with SQL injection and XSS detection.</p>
+                
+                <div class="mb-4">
+                    <h5 class="text-sm font-semibold text-cyan-300 mb-2">Terminal Commands:</h5>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('curl -X POST -d \"username=admin\\'--&password=test\" http://target.com/login')">
+                        curl -X POST -d "username=admin'--&password=test" http://target.com/login
+                        <span class="tooltiptext">Basic SQL injection test</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('curl -G -d \"search=<script>alert(1)</script>\" http://target.com/search')">
+                        curl -G -d "search=&lt;script&gt;alert(1)&lt;/script&gt;" http://target.com/search
+                        <span class="tooltiptext">XSS payload test</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('sqlmap -u \"http://target.com/page?id=1\" --batch --dbs')">
+                        sqlmap -u "http://target.com/page?id=1" --batch --dbs
+                        <span class="tooltiptext">Automated SQL injection with sqlmap</span>
+                    </div>
+                </div>
+
+                <button class="copy-btn" onclick="copyScript('web-security')">Copy Python Script</button>
+                <div class="code-block" id="web-security-code">#!/usr/bin/env python3
+import requests
+import sys
+from urllib.parse import urljoin, urlparse
+
+class WebSecurityTester:
+    def __init__(self, target_url):
+        self.target_url = target_url
+        self.session = requests.Session()
+        self.vulnerabilities = []
+        
+        # Common payloads
+        self.sql_payloads = [
+            "' OR '1'='1",
+            "' OR '1'='1' --",
+            "' OR '1'='1' /*",
+            "admin'--",
+            "' UNION SELECT NULL--"
+        ]
+        
+        self.xss_payloads = [
+            "<script>alert('XSS')</script>",
+            "<img src=x onerror=alert('XSS')>",
+            "javascript:alert('XSS')",
+            "<svg onload=alert('XSS')>"
+        ]
+    
+    def test_sql_injection(self, param_name, param_value):
+        print(f"[*] Testing SQL injection on parameter: {param_name}")
+        
+        for payload in self.sql_payloads:
+            test_data = {param_name: payload}
+            try:
+                response = self.session.post(self.target_url, data=test_data)
+                
+                # Check for SQL error messages
+                sql_errors = [
+                    "mysql_fetch_array()",
+                    "ORA-01756",
+                    "Microsoft OLE DB Provider",
+                    "PostgreSQL query failed",
+                    "SQLite/JDBCDriver"
+                ]
+                
+                for error in sql_errors:
+                    if error.lower() in response.text.lower():
+                        self.vulnerabilities.append({
+                            'type': 'SQL Injection',
+                            'parameter': param_name,
+                            'payload': payload,
+                            'evidence': error
+                        })
+                        print(f"[!] Potential SQL injection found: {payload}")
+                        break
+                        
+            except Exception as e:
+                print(f"[-] Error testing payload {payload}: {e}")
+    
+    def test_xss(self, param_name):
+        print(f"[*] Testing XSS on parameter: {param_name}")
+        
+        for payload in self.xss_payloads:
+            test_data = {param_name: payload}
+            try:
+                response = self.session.post(self.target_url, data=test_data)
+                
+                if payload in response.text:
+                    self.vulnerabilities.append({
+                        'type': 'XSS',
+                        'parameter': param_name,
+                        'payload': payload,
+                        'evidence': 'Payload reflected in response'
+                    })
+                    print(f"[!] Potential XSS found: {payload}")
+                    
+            except Exception as e:
+                print(f"[-] Error testing XSS payload {payload}: {e}")
+    
+    def generate_report(self):
+        print(f"\n[*] Security Test Report for {self.target_url}")
+        print("=" * 50)
+        
+        if not self.vulnerabilities:
+            print("[+] No vulnerabilities detected")
+        else:
+            for vuln in self.vulnerabilities:
+                print(f"[!] {vuln['type']} vulnerability found:")
+                print(f"    Parameter: {vuln['parameter']}")
+                print(f"    Payload: {vuln['payload']}")
+                print(f"    Evidence: {vuln['evidence']}")
+                print()
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Usage: python3 web_security_tester.py <target_url>")
+        sys.exit(1)
+    
+    target = sys.argv[1]
+    tester = WebSecurityTester(target)
+    
+    # Test common parameters
+    common_params = ['username', 'password', 'search', 'id', 'page']
+    
+    for param in common_params:
+        tester.test_sql_injection(param, 'test')
+        tester.test_xss(param)
+    
+    tester.generate_report()</div>
+            </div>
+
+            <!-- Network Reconnaissance -->
+            <div class="script-card p-6 rounded-lg" data-category="recon">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-xl font-bold text-cyan-400">Network Reconnaissance</h4>
+                    <span class="text-xs bg-purple-600 text-white px-2 py-1 rounded">Reconnaissance</span>
+                </div>
+                <p class="text-gray-400 text-sm mb-4">Comprehensive network discovery and enumeration toolkit.</p>
+                
+                <div class="mb-4">
+                    <h5 class="text-sm font-semibold text-cyan-300 mb-2">Terminal Commands:</h5>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('nmap -sn 192.168.1.0/24')">
+                        nmap -sn 192.168.1.0/24
+                        <span class="tooltiptext">Network discovery (ping sweep)</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('dig @8.8.8.8 example.com ANY')">
+                        dig @8.8.8.8 example.com ANY
+                        <span class="tooltiptext">DNS enumeration</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('whois example.com')">
+                        whois example.com
+                        <span class="tooltiptext">Domain registration information</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('netstat -tuln')">
+                        netstat -tuln
+                        <span class="tooltiptext">List listening ports</span>
+                    </div>
+                </div>
+
+                <button class="copy-btn" onclick="copyScript('network-recon')">Copy Python Script</button>
+                <div class="code-block" id="network-recon-code">#!/usr/bin/env python3
+import subprocess
+import socket
+import sys
+from ipaddress import IPv4Network
+import concurrent.futures
+import json
+
+class NetworkRecon:
+    def __init__(self, target):
+        self.target = target
+        self.results = {
+            'target': target,
+            'alive_hosts': [],
+            'dns_info': {},
+            'whois_info': '',
+            'open_ports': {}
+        }
+    
+    def ping_host(self, host):
+        """Check if host is alive"""
+        try:
+            result = subprocess.run(['ping', '-c', '1', '-W', '1', str(host)], 
+                                  capture_output=True, text=True, timeout=5)
+            if result.returncode == 0:
+                return str(host)
+        except:
+            pass
+        return None
+    
+    def network_discovery(self, network_range):
+        """Discover alive hosts in network range"""
+        print(f"[*] Discovering hosts in {network_range}")
+        
+        try:
+            network = IPv4Network(network_range, strict=False)
+            hosts = list(network.hosts())
+            
+            with concurrent.futures.ThreadPoolExecutor(max_workers=50) as executor:
+                results = executor.map(self.ping_host, hosts)
+                
+            alive_hosts = [host for host in results if host]
+            self.results['alive_hosts'] = alive_hosts
+            
+            print(f"[+] Found {len(alive_hosts)} alive hosts")
+            for host in alive_hosts:
+                print(f"    {host}")
+                
+        except Exception as e:
+            print(f"[-] Error in network discovery: {e}")
+    
+    def dns_enumeration(self, domain):
+        """Perform DNS enumeration"""
+        print(f"[*] Performing DNS enumeration for {domain}")
+        
+        record_types = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME']
+        
+        for record_type in record_types:
+            try:
+                result = subprocess.run(['dig', '+short', domain, record_type], 
+                                      capture_output=True, text=True, timeout=10)
+                if result.stdout.strip():
+                    self.results['dns_info'][record_type] = result.stdout.strip().split('\n')
+                    print(f"[+] {record_type} records: {len(self.results['dns_info'][record_type])}")
+            except Exception as e:
+                print(f"[-] Error querying {record_type} records: {e}")
+    
+    def whois_lookup(self, domain):
+        """Perform WHOIS lookup"""
+        print(f"[*] Performing WHOIS lookup for {domain}")
+        
+        try:
+            result = subprocess.run(['whois', domain], 
+                                  capture_output=True, text=True, timeout=15)
+            self.results['whois_info'] = result.stdout
+            print(f"[+] WHOIS information retrieved")
+        except Exception as e:
+            print(f"[-] Error in WHOIS lookup: {e}")
+    
+    def port_scan(self, host, ports=[21,22,23,25,53,80,110,135,139,143,443,445,993,995,3389,5432]):
+        """Quick port scan"""
+        print(f"[*] Scanning common ports on {host}")
+        
+        open_ports = []
+        for port in ports:
+            try:
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                sock.settimeout(1)
+                result = sock.connect_ex((host, port))
+                if result == 0:
+                    open_ports.append(port)
+                sock.close()
+            except:
+                pass
+        
+        self.results['open_ports'][host] = open_ports
+        print(f"[+] Found {len(open_ports)} open ports on {host}")
+        for port in open_ports:
+            print(f"    Port {port}")
+    
+    def generate_report(self):
+        """Generate comprehensive report"""
+        print("\n" + "="*60)
+        print("NETWORK RECONNAISSANCE REPORT")
+        print("="*60)
+        
+        print(f"Target: {self.results['target']}")
+        print(f"Alive Hosts: {len(self.results['alive_hosts'])}")
+        
+        if self.results['dns_info']:
+            print("\nDNS Information:")
+            for record_type, records in self.results['dns_info'].items():
+                print(f"  {record_type}: {', '.join(records)}")
+        
+        if self.results['open_ports']:
+            print("\nOpen Ports:")
+            for host, ports in self.results['open_ports'].items():
+                print(f"  {host}: {', '.join(map(str, ports))}")
+        
+        # Save to JSON
+        with open(f"recon_{self.results['target'].replace('/', '_')}.json", 'w') as f:
+            json.dump(self.results, f, indent=2)
+        print(f"\n[+] Report saved to recon_{self.results['target'].replace('/', '_')}.json")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Usage: python3 network_recon.py <target_ip_or_domain>")
+        print("Examples:")
+        print("  python3 network_recon.py 192.168.1.0/24")
+        print("  python3 network_recon.py example.com")
+        sys.exit(1)
+    
+    target = sys.argv[1]
+    recon = NetworkRecon(target)
+    
+    # Check if target is a network range or single host/domain
+    if '/' in target:
+        recon.network_discovery(target)
+        # Scan first few alive hosts
+        for host in recon.results['alive_hosts'][:5]:
+            recon.port_scan(host)
+    else:
+        # Single target
+        if target.replace('.', '').isdigit() or ':' in target:
+            # IP address
+            recon.port_scan(target)
+        else:
+            # Domain name
+            recon.dns_enumeration(target)
+            recon.whois_lookup(target)
+    
+    recon.generate_report()</div>
+            </div>
+
+            <!-- System Information Gatherer -->
+            <div class="script-card p-6 rounded-lg" data-category="system">
+                <div class="flex items-center justify-between mb-4">
+                    <h4 class="text-xl font-bold text-cyan-400">System Information Gatherer</h4>
+                    <span class="text-xs bg-green-600 text-white px-2 py-1 rounded">System</span>
+                </div>
+                <p class="text-gray-400 text-sm mb-4">Comprehensive system enumeration and privilege escalation checks.</p>
+                
+                <div class="mb-4">
+                    <h5 class="text-sm font-semibold text-cyan-300 mb-2">Terminal Commands:</h5>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('uname -a && cat /etc/os-release')">
+                        uname -a && cat /etc/os-release
+                        <span class="tooltiptext">System and OS information</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('ps aux | grep -v grep')">
+                        ps aux | grep -v grep
+                        <span class="tooltiptext">List all running processes</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('find / -perm -4000 2>/dev/null')">
+                        find / -perm -4000 2>/dev/null
+                        <span class="tooltiptext">Find SUID binaries</span>
+                    </div>
+                    <div class="terminal-command tooltip" onclick="copyToClipboard('ss -tuln')">
+                        ss -tuln
+                        <span class="tooltiptext">List network connections</span>
+                    </div>
+                </div>
+
+                <button class="copy-btn" onclick="copyScript('system-info')">Copy Python Script</button>
+                <div class="code-block" id="system-info-code">#!/usr/bin/env python3
+import subprocess
+import os
+import sys
+import platform
+import json
+from datetime import datetime
+
+class SystemInfoGatherer:
+    def __init__(self):
+        self.info = {
+            'timestamp': datetime.now().isoformat(),
+            'system': {},
+            'network': {},
+            'processes': [],
+            'users': [],
+            'security': {}
+        }
+    
+    def get_system_info(self):
+        """Gather basic system information"""
+        print("[*] Gathering system information...")
+        
+        self.info['system'] = {
+            'hostname': platform.node(),
+            'os': platform.system(),
+            'os_release': platform.release(),
+            'architecture': platform.architecture()[0],
+            'processor': platform.processor(),
+            'python_version': platform.python_version()
+        }
+        
+        # Additional Linux-specific info
+        if platform.system() == 'Linux':
+            try:
+                with open('/etc/os-release', 'r') as f:
+                    os_release = f.read()
+                    self.info['system']['os_details'] = os_release
+            except:
+                pass
+        
+        print(f"[+] System: {self.info['system']['os']} {self.info['system']['os_release']}")
+        print(f"[+] Hostname: {self.info['system']['hostname']}")
+    
+    def get_network_info(self):
+        """Gather network information"""
+        print("[*] Gathering network information...")
+        
+        try:
+            # Get network interfaces
+            result = subprocess.run(['ip', 'addr', 'show'], 
+                                  capture_output=True, text=True, timeout=10)
+            self.info['network']['interfaces'] = result.stdout
+            
+            # Get routing table
+            result = subprocess.run(['ip', 'route', 'show'], 
+                                  capture_output=True, text=True, timeout=10)
+            self.info['network']['routes'] = result.stdout
+            
+            # Get listening ports
+            result = subprocess.run(['ss', '-tuln'], 
+                                  capture_output=True, text=True, timeout=10)
+            self.info['network']['listening_ports'] = result.stdout
+            
+            print("[+] Network information gathered")
+            
+        except Exception as e:
+            print(f"[-] Error gathering network info: {e}")
+    
+    def get_process_info(self):
+        """Gather running processes"""
+        print("[*] Gathering process information...")
+        
+        try:
+            result = subprocess.run(['ps', 'aux'], 
+                                  capture_output=True, text=True, timeout=10)
+            
+            lines = result.stdout.strip().split('\n')[1:]  # Skip header
+            for line in lines:
+                parts = line.split(None, 10)
+                if len(parts) >= 11:
+                    self.info['processes'].append({
+                        'user': parts[0],
+                        'pid': parts[1],
+                        'cpu': parts[2],
+                        'mem': parts[3],
+                        'command': parts[10]
+                    })
+            
+            print(f"[+] Found {len(self.info['processes'])} running processes")
+            
+        except Exception as e:
+            print(f"[-] Error gathering process info: {e}")
+    
+    def get_user_info(self):
+        """Gather user information"""
+        print("[*] Gathering user information...")
+        
+        try:
+            # Current user info
+            self.info['users'].append({
+                'current_user': os.getenv('USER', 'unknown'),
+                'uid': os.getuid() if hasattr(os, 'getuid') else 'unknown',
+                'gid': os.getgid() if hasattr(os, 'getgid') else 'unknown'
+            })
+            
+            # All users from /etc/passwd
+            try:
+                with open('/etc/passwd', 'r') as f:
+                    passwd_content = f.read()
+                    self.info['users'].append({'passwd_file': passwd_content})
+            except:
+                pass
+            
+            print("[+] User information gathered")
+            
+        except Exception as e:
+            print(f"[-] Error gathering user info: {e}")
+    
+    def security_checks(self):
+        """Perform basic security checks"""
+        print("[*] Performing security checks...")
+        
+        security_info = {}
+        
+        # Check for SUID binaries
+        try:
+            result = subprocess.run(['find', '/', '-perm', '-4000', '-type', 'f'], 
+                                  capture_output=True, text=True, timeout=30)
+            suid_binaries = result.stdout.strip().split('\n')
+            security_info['suid_binaries'] = [b for b in suid_binaries if b]
+            print(f"[+] Found {len(security_info['suid_binaries'])} SUID binaries")
+        except Exception as e:
+            print(f"[-] Error checking SUID binaries: {e}")
+        
+        # Check for world-writable files
+        try:
+            result = subprocess.run(['find', '/', '-perm', '-002', '-type', 'f'], 
+                                  capture_output=True, text=True, timeout=30)
+            writable_files = result.stdout.strip().split('\n')
+            security_info['world_writable'] = [f for f in writable_files if f][:50]  # Limit output
+            print(f"[+] Found {len(security_info['world_writable'])} world-writable files (showing first 50)")
+        except Exception as e:
+            print(f"[-] Error checking writable files: {e}")
+        
+        # Check sudo permissions
+        try:
+            result = subprocess.run(['sudo', '-l'], 
+                                  capture_output=True, text=True, timeout=10)
+            security_info['sudo_permissions'] = result.stdout
+            print("[+] Sudo permissions checked")
+        except Exception as e:
+            security_info['sudo_permissions'] = f"Error: {e}"
+        
+        self.info['security'] = security_info
+    
+    def generate_report(self):
+        """Generate comprehensive report"""
+        print("\n" + "="*60)
+        print("SYSTEM INFORMATION REPORT")
+        print("="*60)
+        
+        print(f"Hostname: {self.info['system']['hostname']}")
+        print(f"OS: {self.info['system']['os']} {self.info['system']['os_release']}")
+        print(f"Architecture: {self.info['system']['architecture']}")
+        print(f"Processes: {len(self.info['processes'])}")
+        
+        if 'suid_binaries' in self.info['security']:
+            print(f"SUID Binaries: {len(self.info['security']['suid_binaries'])}")
+        
+        # Save detailed report to JSON
+        filename = f"system_info_{self.info['system']['hostname']}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        with open(filename, 'w') as f:
+            json.dump(self.info, f, indent=2)
+        
+        print(f"\n[+] Detailed report saved to {filename}")
+
+if __name__ == "__main__":
+    gatherer = SystemInfoGatherer()
+    
+    gatherer.get_system_info()
+    gatherer.get_network_info()
+    gatherer.get_process_info()
+    gatherer.get_user_info()
+    gatherer.security_checks()
+    gatherer.generate_report()</div>
+            </div>
+
+        </div>
+
+        <!-- Help Section -->
+        <div class="mt-12 p-6 bg-gray-900 rounded-lg">
+            <h3 class="text-xl font-bold text-cyan-400 mb-4">Quick Help</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                    <h4 class="font-semibold text-white mb-2">Using Terminal Commands:</h4>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• Click any terminal command to copy it</li>
+                        <li>• Paste directly into the REAPER terminal</li>
+                        <li>• Modify target IPs/domains as needed</li>
+                        <li>• Use sudo for privileged operations</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white mb-2">Using Python Scripts:</h4>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• Copy script code to a .py file</li>
+                        <li>• Run with: python3 script_name.py</li>
+                        <li>• Check script help: python3 script_name.py -h</li>
+                        <li>• Install dependencies if needed</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Copy functionality
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                // Show success feedback
+                showCopySuccess();
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+            });
+        }
+
+        function copyScript(scriptId) {
+            const codeBlock = document.getElementById(scriptId + '-code');
+            if (codeBlock) {
+                copyToClipboard(codeBlock.textContent);
+            }
+        }
+
+        function showCopySuccess() {
+            // Create temporary success message
+            const message = document.createElement('div');
+            message.textContent = 'Copied to clipboard!';
+            message.className = 'fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg z-50';
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                document.body.removeChild(message);
+            }, 2000);
+        }
+
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const scriptCards = document.querySelectorAll('.script-card');
+            
+            scriptCards.forEach(card => {
+                const title = card.querySelector('h4').textContent.toLowerCase();
+                const description = card.querySelector('p').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Category filtering
+        document.querySelectorAll('.category-filter').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                document.querySelectorAll('.category-filter').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                const scriptCards = document.querySelectorAll('.script-card');
+                
+                scriptCards.forEach(card => {
+                    if (category === 'all' || card.dataset.category === category) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Animation on load
+        anime({
+            targets: '.script-card',
+            translateY: [50, 0],
+            opacity: [0, 1],
+            delay: anime.stagger(100),
+            duration: 800,
+            easing: 'easeOutExpo'
+        });
+    </script>
+</body>
+</html>

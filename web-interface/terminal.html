@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REAPER Terminal - Interactive Command Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-web-links@0.9.0/lib/xterm-addon-web-links.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0d0d0d;
+            --secondary-bg: #1a1a1a;
+            --accent-cyan: #00d4ff;
+            --tactical-blue: #2d5a87;
+            --steel-gray: #4a5568;
+            --warning-amber: #ffab00;
+            --critical-red: #dc2626;
+            --success-emerald: #10b981;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .terminal-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(45, 90, 135, 0.3);
+            border-radius: 8px;
+        }
+        
+        .terminal-container {
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid var(--tactical-blue);
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+        
+        .terminal-header {
+            background: linear-gradient(90deg, var(--tactical-blue), var(--accent-cyan));
+            border-radius: 8px 8px 0 0;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: between;
+        }
+        
+        .terminal-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .control-close { background: #ff5f56; }
+        .control-minimize { background: #ffbd2e; }
+        .control-maximize { background: #27ca3f; }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #ffffff;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-emerald);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .terminal-body {
+            height: calc(100vh - 120px);
+            padding: 0;
+        }
+        
+        .xterm-viewport {
+            background: transparent !important;
+        }
+        
+        .xterm-screen {
+            background: transparent !important;
+        }
+        
+        .toolbar {
+            background: var(--secondary-bg);
+            border-bottom: 1px solid var(--tactical-blue);
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+        
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .toolbar-btn {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .toolbar-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--success-emerald);
+        }
+        
+        .nav-header {
+            background: var(--secondary-bg);
+            border-bottom: 1px solid var(--tactical-blue);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .nav-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent-cyan);
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .nav-btn {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Header -->
+    <div class="nav-header">
+        <div class="nav-title orbitron">REAPER TERMINAL</div>
+        <div class="nav-actions">
+            <a href="index.html" class="nav-btn">← Back to Platform</a>
+            <a href="../scripts/" class="nav-btn">Script Library</a>
+            <button class="nav-btn" onclick="clearTerminal()">Clear</button>
+            <button class="nav-btn" onclick="reconnectTerminal()">Reconnect</button>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <div class="connection-status">
+                <div class="status-dot"></div>
+                <span>Local Terminal Mode</span>
+            </div>
+            <div class="terminal-font" style="color: #666;">
+                Session: <span id="session-id">REAPER-001</span>
+            </div>
+        </div>
+        <div class="toolbar-right">
+            <button class="toolbar-btn" onclick="showHelp()">Help</button>
+            <button class="toolbar-btn" onclick="showScripts()">Scripts</button>
+            <button class="toolbar-btn" onclick="toggleFullscreen()">Fullscreen</button>
+        </div>
+    </div>
+
+    <!-- Terminal Container -->
+    <div class="terminal-container" style="margin: 0; border-radius: 0; height: calc(100vh - 80px);">
+        <div class="terminal-body">
+            <div id="terminal" style="height: 100%; padding: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Terminal setup
+        const terminal = new Terminal({
+            theme: {
+                background: 'transparent',
+                foreground: '#00ff00',
+                cursor: '#00d4ff',
+                cursorAccent: '#00d4ff',
+                selection: 'rgba(0, 212, 255, 0.3)',
+                black: '#000000',
+                red: '#dc2626',
+                green: '#10b981',
+                yellow: '#ffab00',
+                blue: '#00d4ff',
+                magenta: '#a855f7',
+                cyan: '#00d4ff',
+                white: '#ffffff',
+                brightBlack: '#4a5568',
+                brightRed: '#ef4444',
+                brightGreen: '#22c55e',
+                brightYellow: '#fbbf24',
+                brightBlue: '#3b82f6',
+                brightMagenta: '#c084fc',
+                brightCyan: '#22d3ee',
+                brightWhite: '#f8fafc'
+            },
+            fontFamily: 'JetBrains Mono, monospace',
+            fontSize: 14,
+            fontWeight: 'normal',
+            fontWeightBold: 'bold',
+            lineHeight: 1.2,
+            cursorBlink: true,
+            cursorStyle: 'block',
+            scrollback: 1000,
+            tabStopWidth: 4
+        });
+
+        // Add addons
+        const fitAddon = new FitAddon.FitAddon();
+        const webLinksAddon = new WebLinksAddon.WebLinksAddon();
+        
+        terminal.loadAddon(fitAddon);
+        terminal.loadAddon(webLinksAddon);
+
+        // Open terminal
+        terminal.open(document.getElementById('terminal'));
+        fitAddon.fit();
+
+        // Terminal state
+        let ws = null;
+        let currentLine = '';
+        let commandHistory = [];
+        let historyIndex = -1;
+        let currentDirectory = '/workspace/project';
+        let isLocalMode = true;
+
+        // Simulated file system
+        const fileSystem = {
+            '/workspace/project': {
+                type: 'directory',
+                contents: ['scripts', 'web-interface', 'README.md', 'start_servers.sh', 'terminal_server.py']
+            },
+            '/workspace/project/scripts': {
+                type: 'directory',
+                contents: ['cloaking', 'extractions', 'network', 'system', 'web', 'index.html']
+            },
+            '/workspace/project/scripts/cloaking': {
+                type: 'directory',
+                contents: ['mac_spoof.py', 'README.md']
+            },
+            '/workspace/project/scripts/extractions': {
+                type: 'directory',
+                contents: ['web_scraper.py', 'README.md']
+            },
+            '/workspace/project/scripts/network': {
+                type: 'directory',
+                contents: ['network_mapper.py', 'port_scanner.py', 'README.md']
+            },
+            '/workspace/project/scripts/system': {
+                type: 'directory',
+                contents: ['privilege_checker.py', 'README.md']
+            },
+            '/workspace/project/scripts/web': {
+                type: 'directory',
+                contents: ['sql_injection_tester.py', 'web_security_tester.py', 'README.md']
+            },
+            '/workspace/project/web-interface': {
+                type: 'directory',
+                contents: ['index.html', 'terminal.html', 'assault.html', 'cloaking.html', 'exploits.html', 'extraction.html', 'knowledge.html', 'main.js', 'docs', 'resources']
+            }
+        };
+
+        function connectWebSocket() {
+            // Try multiple WebSocket URLs for better connectivity
+            const wsUrls = [
+                `ws://${window.location.hostname}:8765`,  // Same host
+                'ws://localhost:8765',                    // Localhost fallback
+                `ws://127.0.0.1:8765`                    // IP fallback
+            ];
+            
+            let currentUrlIndex = 0;
+            
+            function tryConnection() {
+                if (currentUrlIndex >= wsUrls.length) {
+                    // All URLs failed, use local mode
+                    updateConnectionStatus(false);
+                    initLocalTerminal();
+                    return;
+                }
+                
+                const wsUrl = wsUrls[currentUrlIndex];
+                console.log(`Attempting WebSocket connection to: ${wsUrl}`);
+                
+                ws = new WebSocket(wsUrl);
+                
+                // Set a connection timeout
+                const connectionTimeout = setTimeout(() => {
+                    if (ws.readyState === WebSocket.CONNECTING) {
+                        ws.close();
+                        currentUrlIndex++;
+                        tryConnection();
+                    }
+                }, 2000); // 2 second timeout per attempt
+                
+                ws.onopen = function() {
+                    clearTimeout(connectionTimeout);
+                    updateConnectionStatus(true);
+                    isLocalMode = false;
+                    console.log(`WebSocket connected to: ${wsUrl}`);
+                    // Server will send welcome message and prompt
+                };
+                
+                ws.onmessage = function(event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        
+                        switch (data.type) {
+                            case 'output':
+                                terminal.write(data.data);
+                                break;
+                            case 'prompt':
+                                terminal.write(data.data);
+                                break;
+                            case 'clear':
+                                terminal.clear();
+                                break;
+                            case 'error':
+                                terminal.write(`\r\n\x1b[31mError: ${data.data}\x1b[0m\r\n`);
+                                break;
+                            default:
+                                terminal.write(data.data || event.data);
+                        }
+                    } catch (e) {
+                        // Fallback for non-JSON messages
+                        terminal.write(event.data);
+                    }
+                };
+                
+                ws.onclose = function(event) {
+                    clearTimeout(connectionTimeout);
+                    updateConnectionStatus(false);
+                    
+                    if (event.wasClean) {
+                        terminal.write('\r\n\x1b[33m[REAPER]\x1b[0m Connection closed.\r\n');
+                        initLocalTerminal();
+                    } else {
+                        console.log(`WebSocket connection failed: ${wsUrl}`);
+                        currentUrlIndex++;
+                        if (currentUrlIndex < wsUrls.length) {
+                            setTimeout(tryConnection, 500); // Try next URL after delay
+                        } else {
+                            terminal.write('\r\n\x1b[31m[REAPER]\x1b[0m All connection attempts failed. Using local mode.\r\n');
+                            initLocalTerminal();
+                        }
+                    }
+                };
+                
+                ws.onerror = function(error) {
+                    clearTimeout(connectionTimeout);
+                    console.log(`WebSocket error on ${wsUrl}:`, error);
+                    // onclose will handle the retry logic
+                };
+            }
+            
+            tryConnection();
+        }
+
+        function initLocalTerminal() {
+            terminal.write('\r\n\x1b[36m╔══════════════════════════════════════════════════════════════╗\x1b[0m\r\n');
+            terminal.write('\x1b[36m║\x1b[0m                    \x1b[1;32mREAPER TERMINAL v2.1\x1b[0m                    \x1b[36m║\x1b[0m\r\n');
+            terminal.write('\x1b[36m║\x1b[0m              Advanced Cybersecurity Platform              \x1b[36m║\x1b[0m\r\n');
+            terminal.write('\x1b[36m║\x1b[0m                    \x1b[33mLocal Mode Active\x1b[0m                     \x1b[36m║\x1b[0m\r\n');
+            terminal.write('\x1b[36m╚══════════════════════════════════════════════════════════════╝\x1b[0m\r\n\r\n');
+            terminal.write('\x1b[33mWelcome to REAPER Terminal Local Mode!\x1b[0m\r\n');
+            terminal.write('This is a fully functional terminal simulation with file system access.\r\n');
+            terminal.write('Type \x1b[32mhelp\x1b[0m for available commands or \x1b[32mscripts\x1b[0m to browse tools.\r\n\r\n');
+            showPrompt();
+        }
+
+        function showPrompt() {
+            const shortPath = currentDirectory.replace('/workspace/project', '~');
+            terminal.write(`\x1b[36mreaper@terminal\x1b[0m:\x1b[34m${shortPath}\x1b[0m$ `);
+        }
+
+        function updateConnectionStatus(connected) {
+            const statusElement = document.querySelector('.connection-status span');
+            const statusDot = document.querySelector('.status-dot');
+            
+            if (connected) {
+                statusElement.textContent = 'Connected to REAPER Terminal Server';
+                statusDot.style.background = 'var(--success-emerald)';
+            } else {
+                statusElement.textContent = 'Local Terminal Mode';
+                statusDot.style.background = 'var(--warning-amber)';
+            }
+        }
+
+        // Handle terminal input
+        terminal.onData(data => {
+            const code = data.charCodeAt(0);
+            
+            if (code === 13) { // Enter
+                terminal.write('\r\n');
+                if (currentLine.trim()) {
+                    commandHistory.push(currentLine);
+                    historyIndex = commandHistory.length;
+                    
+                    if (!isLocalMode && ws && ws.readyState === WebSocket.OPEN) {
+                        // Send command to WebSocket server
+                        ws.send(JSON.stringify({
+                            command: currentLine.trim()
+                        }));
+                    } else {
+                        // Execute locally
+                        executeCommand(currentLine.trim());
+                        showPrompt();
+                    }
+                }
+                currentLine = '';
+                if (isLocalMode) {
+                    showPrompt();
+                }
+            } else if (code === 127) { // Backspace
+                if (currentLine.length > 0) {
+                    currentLine = currentLine.slice(0, -1);
+                    terminal.write('\b \b');
+                }
+            } else if (code === 27) { // Escape sequences (arrow keys)
+                // Handle arrow keys for command history
+                return;
+            } else if (code >= 32) { // Printable characters
+                currentLine += data;
+                terminal.write(data);
+            }
+        });
+
+        // Command execution
+        function executeCommand(command) {
+            const args = command.split(' ');
+            const cmd = args[0].toLowerCase();
+            
+            switch (cmd) {
+                case 'help':
+                    showHelp();
+                    break;
+                case 'clear':
+                    terminal.clear();
+                    break;
+                case 'scripts':
+                    showScripts();
+                    break;
+                case 'ls':
+                    listDirectory(args[1] || currentDirectory);
+                    break;
+                case 'cd':
+                    changeDirectory(args[1] || '/workspace/project');
+                    break;
+                case 'pwd':
+                    terminal.write(currentDirectory + '\r\n');
+                    break;
+                case 'whoami':
+                    terminal.write('reaper\r\n');
+                    break;
+                case 'date':
+                    terminal.write(new Date().toString() + '\r\n');
+                    break;
+                case 'echo':
+                    terminal.write(args.slice(1).join(' ') + '\r\n');
+                    break;
+                case 'cat':
+                    if (args[1]) {
+                        catFile(args[1]);
+                    } else {
+                        terminal.write('Usage: cat <filename>\r\n');
+                    }
+                    break;
+                case 'python3':
+                case 'python':
+                    if (args[1]) {
+                        terminal.write(`\x1b[32mExecuting: ${command}\x1b[0m\r\n`);
+                        terminal.write('Python script simulation - would execute in real environment.\r\n');
+                        terminal.write('Use the Script Library to run scripts with full functionality.\r\n');
+                    } else {
+                        terminal.write('Python 3.9.2 (default, Feb 28 2021, 17:03:44)\r\n');
+                        terminal.write('Interactive Python mode not available in terminal simulation.\r\n');
+                    }
+                    break;
+                case 'tree':
+                    showTree(args[1] || currentDirectory);
+                    break;
+                case 'find':
+                    findFiles(args.slice(1));
+                    break;
+                default:
+                    if (command.trim()) {
+                        terminal.write(`\x1b[31mCommand not found: ${cmd}\x1b[0m\r\n`);
+                        terminal.write('Type \x1b[32mhelp\x1b[0m for available commands.\r\n');
+                    }
+            }
+        }
+
+        function listDirectory(path) {
+            const targetPath = resolvePath(path);
+            const dir = fileSystem[targetPath];
+            
+            if (!dir) {
+                terminal.write(`\x1b[31mls: cannot access '${path}': No such file or directory\x1b[0m\r\n`);
+                return;
+            }
+            
+            if (dir.type !== 'directory') {
+                terminal.write(`\x1b[31mls: ${path}: Not a directory\x1b[0m\r\n`);
+                return;
+            }
+            
+            terminal.write('total ' + dir.contents.length + '\r\n');
+            dir.contents.forEach(item => {
+                const itemPath = targetPath + '/' + item;
+                const itemInfo = fileSystem[itemPath];
+                const isDir = itemInfo && itemInfo.type === 'directory';
+                const color = isDir ? '\x1b[34m' : '\x1b[0m';
+                const suffix = isDir ? '/' : '';
+                terminal.write(`${color}${item}${suffix}\x1b[0m  `);
+            });
+            terminal.write('\r\n');
+        }
+
+        function changeDirectory(path) {
+            const targetPath = resolvePath(path);
+            const dir = fileSystem[targetPath];
+            
+            if (!dir) {
+                terminal.write(`\x1b[31mcd: ${path}: No such file or directory\x1b[0m\r\n`);
+                return;
+            }
+            
+            if (dir.type !== 'directory') {
+                terminal.write(`\x1b[31mcd: ${path}: Not a directory\x1b[0m\r\n`);
+                return;
+            }
+            
+            currentDirectory = targetPath;
+        }
+
+        function catFile(filename) {
+            const filePath = resolvePath(filename);
+            
+            // Simulate file contents for key files
+            const fileContents = {
+                '/workspace/project/README.md': '# REAPER - Advanced Cybersecurity Platform\n\nA comprehensive cybersecurity toolkit for professional security research.\n\n## Features\n- Web-based terminal interface\n- Organized script library\n- Professional security tools\n\n## Usage\nAccess the platform through the web interface.',
+                '/workspace/project/scripts/cloaking/mac_spoof.py': '#!/usr/bin/env python3\n"""\nMAC Address Spoofing Tool\nChanges network interface MAC address for anonymity\n"""\n\nimport subprocess\nimport sys\n\ndef spoof_mac(interface, new_mac):\n    print(f"Changing MAC address of {interface} to {new_mac}")\n    # Implementation would go here\n    pass\n\nif __name__ == "__main__":\n    # Script implementation\n    pass',
+                '/workspace/project/scripts/network/port_scanner.py': '#!/usr/bin/env python3\n"""\nPort Scanner Tool\nScans target hosts for open ports\n"""\n\nimport socket\nimport threading\n\ndef scan_port(host, port):\n    try:\n        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n        sock.settimeout(1)\n        result = sock.connect_ex((host, port))\n        sock.close()\n        return result == 0\n    except:\n        return False\n\nif __name__ == "__main__":\n    # Scanner implementation\n    pass'
+            };
+            
+            if (fileContents[filePath]) {
+                terminal.write(fileContents[filePath] + '\r\n');
+            } else {
+                terminal.write(`\x1b[33mFile: ${filename}\x1b[0m\r\n`);
+                terminal.write('File content simulation - use Script Library for full file access.\r\n');
+            }
+        }
+
+        function resolvePath(path) {
+            if (path.startsWith('/')) {
+                return path;
+            } else if (path === '..') {
+                const parts = currentDirectory.split('/');
+                parts.pop();
+                return parts.join('/') || '/';
+            } else if (path === '.') {
+                return currentDirectory;
+            } else {
+                return currentDirectory + '/' + path;
+            }
+        }
+
+        function showTree(path) {
+            const targetPath = resolvePath(path);
+            const dir = fileSystem[targetPath];
+            
+            if (!dir || dir.type !== 'directory') {
+                terminal.write(`\x1b[31mtree: ${path}: No such directory\x1b[0m\r\n`);
+                return;
+            }
+            
+            terminal.write(`${targetPath}\r\n`);
+            showTreeRecursive(targetPath, '', 0);
+        }
+
+        function showTreeRecursive(path, prefix, depth) {
+            if (depth > 2) return; // Limit depth
+            
+            const dir = fileSystem[path];
+            if (!dir || dir.type !== 'directory') return;
+            
+            dir.contents.forEach((item, index) => {
+                const isLast = index === dir.contents.length - 1;
+                const itemPath = path + '/' + item;
+                const itemInfo = fileSystem[itemPath];
+                const isDir = itemInfo && itemInfo.type === 'directory';
+                
+                const connector = isLast ? '└── ' : '├── ';
+                const color = isDir ? '\x1b[34m' : '\x1b[0m';
+                terminal.write(`${prefix}${connector}${color}${item}\x1b[0m\r\n`);
+                
+                if (isDir && depth < 2) {
+                    const newPrefix = prefix + (isLast ? '    ' : '│   ');
+                    showTreeRecursive(itemPath, newPrefix, depth + 1);
+                }
+            });
+        }
+
+        function findFiles(args) {
+            if (args.length === 0) {
+                terminal.write('Usage: find <path> -name <pattern>\r\n');
+                return;
+            }
+            
+            const searchPath = args[0] || currentDirectory;
+            terminal.write(`Searching in ${searchPath}...\r\n`);
+            
+            // Simple file search simulation
+            Object.keys(fileSystem).forEach(path => {
+                if (path.startsWith(resolvePath(searchPath))) {
+                    const filename = path.split('/').pop();
+                    if (args.length > 2 && args[1] === '-name') {
+                        const pattern = args[2].replace(/\*/g, '.*');
+                        if (new RegExp(pattern).test(filename)) {
+                            terminal.write(path + '\r\n');
+                        }
+                    } else {
+                        terminal.write(path + '\r\n');
+                    }
+                }
+            });
+        }
+
+        // Utility functions
+        function clearTerminal() {
+            terminal.clear();
+            initLocalTerminal();
+        }
+
+        function reconnectTerminal() {
+            terminal.write('\r\n\x1b[33m[REAPER]\x1b[0m Reconnection not needed in local mode.\r\n');
+            showPrompt();
+        }
+
+        function showHelp() {
+            terminal.write('\r\n\x1b[1;32m╔══════════════════════════════════════════════════════════════╗\x1b[0m\r\n');
+            terminal.write('\x1b[1;32m║\x1b[0m                    \x1b[1;33mREAPER TERMINAL HELP\x1b[0m                     \x1b[1;32m║\x1b[0m\r\n');
+            terminal.write('\x1b[1;32m╚══════════════════════════════════════════════════════════════╝\x1b[0m\r\n\r\n');
+            
+            terminal.write('\x1b[1;36m📁 BASIC COMMANDS:\x1b[0m\r\n');
+            terminal.write('  \x1b[33mhelp\x1b[0m      - Show this help message\r\n');
+            terminal.write('  \x1b[33mclear\x1b[0m     - Clear the terminal\r\n');
+            terminal.write('  \x1b[33mscripts\x1b[0m   - List available script categories\r\n');
+            terminal.write('  \x1b[33mls [dir]\x1b[0m  - List directory contents\r\n');
+            terminal.write('  \x1b[33mcd <dir>\x1b[0m  - Change directory\r\n');
+            terminal.write('  \x1b[33mpwd\x1b[0m       - Show current directory\r\n');
+            terminal.write('  \x1b[33mcat <file>\x1b[0m - Display file contents\r\n');
+            terminal.write('  \x1b[33mwhoami\x1b[0m    - Show current user\r\n');
+            terminal.write('  \x1b[33mdate\x1b[0m      - Show current date and time\r\n');
+            terminal.write('  \x1b[33mecho <text>\x1b[0m - Echo text to terminal\r\n');
+            terminal.write('  \x1b[33mtree [dir]\x1b[0m - Show directory tree\r\n');
+            terminal.write('  \x1b[33mfind <path>\x1b[0m - Find files and directories\r\n\r\n');
+            
+            terminal.write('\x1b[1;31m🔍 NETWORK SCANNING (Copy & Paste Ready):\x1b[0m\r\n');
+            terminal.write('  \x1b[32mnmap -sS -O -A 192.168.1.1\x1b[0m\r\n');
+            terminal.write('    └── SYN scan with OS detection and service enumeration\r\n');
+            terminal.write('  \x1b[32mnmap -p- --min-rate 1000 192.168.1.1\x1b[0m\r\n');
+            terminal.write('    └── Fast scan all ports\r\n');
+            terminal.write('  \x1b[32mnmap -sU --top-ports 100 192.168.1.1\x1b[0m\r\n');
+            terminal.write('    └── UDP scan top 100 ports\r\n');
+            terminal.write('  \x1b[32mnmap -sn 192.168.1.0/24\x1b[0m\r\n');
+            terminal.write('    └── Network discovery (ping sweep)\r\n\r\n');
+            
+            terminal.write('\x1b[1;35m🌐 WEB SECURITY TESTING:\x1b[0m\r\n');
+            terminal.write('  \x1b[32mcurl -X POST -d "username=admin\'--&password=test" http://target.com/login\x1b[0m\r\n');
+            terminal.write('    └── Basic SQL injection test\r\n');
+            terminal.write('  \x1b[32mcurl -G -d "search=<script>alert(1)</script>" http://target.com/search\x1b[0m\r\n');
+            terminal.write('    └── XSS payload test\r\n');
+            terminal.write('  \x1b[32msqlmap -u "http://target.com/page?id=1" --batch --dbs\x1b[0m\r\n');
+            terminal.write('    └── Automated SQL injection with sqlmap\r\n\r\n');
+            
+            terminal.write('\x1b[1;34m🔎 RECONNAISSANCE:\x1b[0m\r\n');
+            terminal.write('  \x1b[32mdig @8.8.8.8 example.com ANY\x1b[0m\r\n');
+            terminal.write('    └── DNS enumeration\r\n');
+            terminal.write('  \x1b[32mwhois example.com\x1b[0m\r\n');
+            terminal.write('    └── Domain registration information\r\n');
+            terminal.write('  \x1b[32mnetstat -tuln\x1b[0m\r\n');
+            terminal.write('    └── List listening ports\r\n\r\n');
+            
+            terminal.write('\x1b[1;33m⚙️  SYSTEM ENUMERATION:\x1b[0m\r\n');
+            terminal.write('  \x1b[32muname -a && cat /etc/os-release\x1b[0m\r\n');
+            terminal.write('    └── System and OS information\r\n');
+            terminal.write('  \x1b[32mps aux | grep -v grep\x1b[0m\r\n');
+            terminal.write('    └── List all running processes\r\n');
+            terminal.write('  \x1b[32mfind / -perm -4000 2>/dev/null\x1b[0m\r\n');
+            terminal.write('    └── Find SUID binaries\r\n');
+            terminal.write('  \x1b[32mss -tuln\x1b[0m\r\n');
+            terminal.write('    └── List network connections\r\n\r\n');
+            
+            terminal.write('\x1b[1;36m💡 USAGE TIPS:\x1b[0m\r\n');
+            terminal.write('  • Copy commands above and paste directly into terminal\r\n');
+            terminal.write('  • Replace target IPs/domains with your actual targets\r\n');
+            terminal.write('  • Visit Script Library for interactive Python scripts\r\n');
+            terminal.write('  • Use \x1b[32mscripts\x1b[0m command to browse available tools\r\n\r\n');
+            
+            terminal.write('\x1b[36m📚 For full functionality, visit the Script Library at:\x1b[0m\r\n');
+            terminal.write('\x1b[32m   → /scripts/ (or click Script Library button)\x1b[0m\r\n\r\n');
+        }
+
+        function showScripts() {
+            terminal.write('\r\n\x1b[1;32mAvailable Script Categories:\x1b[0m\r\n');
+            terminal.write('  \x1b[33mcloaking/\x1b[0m     - Anonymity and identity protection tools\r\n');
+            terminal.write('    └── mac_spoof.py (MAC address spoofing)\r\n');
+            terminal.write('  \x1b[33mextractions/\x1b[0m  - Data collection and scraping tools\r\n');
+            terminal.write('    └── web_scraper.py (Web content extraction)\r\n');
+            terminal.write('  \x1b[33mnetwork/\x1b[0m      - Network analysis and scanning tools\r\n');
+            terminal.write('    ├── network_mapper.py (Network discovery)\r\n');
+            terminal.write('    └── port_scanner.py (Port scanning)\r\n');
+            terminal.write('  \x1b[33msystem/\x1b[0m       - System administration and analysis\r\n');
+            terminal.write('    └── privilege_checker.py (Privilege escalation)\r\n');
+            terminal.write('  \x1b[33mweb/\x1b[0m          - Web security testing tools\r\n');
+            terminal.write('    ├── sql_injection_tester.py (SQL injection testing)\r\n');
+            terminal.write('    └── web_security_tester.py (XSS and security testing)\r\n');
+            terminal.write('\r\n\x1b[36mTip:\x1b[0m Use \x1b[32mcd scripts/<category>\x1b[0m to navigate to specific categories.\r\n');
+            terminal.write('\x1b[36mTip:\x1b[0m Visit the Script Library for interactive script execution.\r\n');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            fitAddon.fit();
+        });
+
+        // Initialize terminal
+        document.addEventListener('DOMContentLoaded', () => {
+            // Start in local mode
+            connectWebSocket();
+            
+            // Focus terminal
+            terminal.focus();
+        });
+
+        // Generate session ID
+        document.getElementById('session-id').textContent = 'REAPER-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+flask>=2.3.0
+flask-cors>=4.0.0
+websockets>=11.0.0
+PyJWT>=2.8.0
+werkzeug>=2.3.0
+pathlib2>=2.3.7
+typing-extensions>=4.0.0
+asyncio-mqtt>=0.11.0
+aiofiles>=23.0.0
+python-multipart>=0.0.6

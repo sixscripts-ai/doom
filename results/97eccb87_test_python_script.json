@@ -1,0 +1,13 @@
+{
+  "execution_id": "97eccb87",
+  "script_name": "test_python_script",
+  "script_type": "python",
+  "success": true,
+  "return_code": 0,
+  "stdout": "Hello from REAPER Platform!\nPython execution is working!\nPython version: 3.12\n",
+  "stderr": "",
+  "execution_time": 0.01239633560180664,
+  "timestamp": 1759404830.5712295,
+  "validation_warnings": [],
+  "parameters": {}
+}

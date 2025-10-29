@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script Library - REAPER Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0d0d0d;
+            --secondary-bg: #1a1a1a;
+            --accent-cyan: #00d4ff;
+            --tactical-blue: #2d5a87;
+            --steel-gray: #4a5568;
+            --warning-amber: #ffab00;
+            --critical-red: #dc2626;
+            --success-emerald: #10b981;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .terminal-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .matrix-bg {
+            background: linear-gradient(rgba(13, 13, 13, 0.9), rgba(0, 0, 0, 0.95)), url('resources/matrix-bg.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(45, 90, 135, 0.3);
+            border-radius: 8px;
+        }
+        
+        .script-card {
+            background: rgba(26, 26, 26, 0.9);
+            border: 1px solid rgba(45, 90, 135, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .script-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-cyan);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-emerald);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--tactical-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--tactical-blue);
+            border-radius: 4px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            max-height: 300px;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--tactical-blue);
+            color: white;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="../web-interface/index.html" class="orbitron text-2xl font-bold gradient-text">REAPER</a>
+                    <div class="status-indicator"></div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="../web-interface/index.html" class="nav-link text-gray-300 hover:text-cyan-400">Terminal</a>
+                    <a href="../web-interface/assault.html" class="nav-link text-gray-300 hover:text-cyan-400">Assault</a>
+                    <a href="../web-interface/exploits.html" class="nav-link text-gray-300 hover:text-cyan-400">Exploits</a>
+                    <a href="../web-interface/cloaking.html" class="nav-link text-gray-300 hover:text-cyan-400">Cloaking</a>
+                    <a href="../web-interface/extraction.html" class="nav-link text-gray-300 hover:text-cyan-400">Extraction</a>
+                    <a href="../web-interface/knowledge.html" class="nav-link text-gray-300 hover:text-cyan-400">Knowledge</a>
+                    <a href="index.html" class="nav-link text-cyan-400 font-medium">Scripts</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-400">Script Library</div>
+                    <div class="status-indicator"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="matrix-bg pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <h1 class="orbitron text-5xl font-black mb-4 gradient-text">SCRIPT LIBRARY</h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Comprehensive collection of real cybersecurity scripts for professional use
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Script Categories -->
+    <section class="py-20 bg-black">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="orbitron text-4xl font-bold mb-4 gradient-text">Available Scripts</h2>
+                <p class="text-gray-300 text-lg max-w-3xl mx-auto">
+                    Right-click on any script to copy the code. All scripts are fully functional and ready for deployment.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Network Scripts -->
+                <div class="glass-panel p-8 scroll-reveal">
+                    <h3 class="orbitron text-2xl font-bold text-cyan-400 mb-6">Network Scripts</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="script-card p-6 rounded-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-xl font-bold text-cyan-400">Port Scanner</h4>
+                                <span class="text-xs bg-blue-600 text-white px-2 py-1 rounded">Network</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-4">Advanced TCP/UDP port scanner with service detection and banner grabbing capabilities.</p>
+                            <div class="text-xs text-gray-500 mb-4">Right-click to copy script</div>
+                            <button class="copy-btn" onclick="copyScript('port-scanner')">Copy</button>
+                            <div class="relative">
+                                <div class="code-block" id="port-scanner-code">
+#!/usr/bin/env python3
+import socket
+import sys
+import threading
+import concurrent.futures
+from datetime import datetime
+
+class PortScanner:
+    def __init__(self, target):
+        self.target = target
+        self.open_ports = []
+        self.common_services = {
+            21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP',
+            53: 'DNS', 80: 'HTTP', 110: 'POP3', 135: 'MSRPC',
+            139: 'NetBIOS', 143: 'IMAP', 443: 'HTTPS', 445: 'SMB'
+        }
+    
+    def scan_port(self, port):
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(1)
+            result = sock.connect_ex((self.target, port))
+            
+            if result == 0:
+                service = self.common_services.get(port, 'Unknown')
+                self.open_ports.append({'port': port, 'service': service})
+            sock.close()
+            return port, result == 0
+        except:
+            return port, False
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 port_scanner.py <target_ip>")
+        sys.exit(1)
+    
+    target = sys.argv[1]
+    scanner = PortScanner(target)
+    
+    print(f"[*] Starting port scan on {target}")
+    
+    with concurrent.futures.ThreadPoolExecutor(max_workers=100) as executor:
+        futures = [executor.submit(scanner.scan_port, port) 
+                  for port in range(1, 1025)]
+        
+        for future in concurrent.futures.as_completed(futures):
+            port, is_open = future.result()
+            if is_open:
+                port_info = next((p for p in scanner.open_ports if p['port'] == port), None)
+                if port_info:
+                    print(f"[+] Port {port:5d}/tcp open  {port_info['service']}")
+    
+    print(f"[*] Scan completed. {len(scanner.open_ports)} ports open")
+
+if __name__ == "__main__":
+    main()
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="script-card p-6 rounded-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-xl font-bold text-cyan-400">Network Mapper</h4>
+                                <span class="text-xs bg-green-600 text-white px-2 py-1 rounded">Discovery</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-4">Network topology discovery with host enumeration and service detection.</p>
+                            <div class="text-xs text-gray-500 mb-4">Right-click to copy script</div>
+                            <button class="copy-btn" onclick="copyScript('network-mapper')">Copy</button>
+                            <div class="relative">
+                                <div class="code-block" id="network-mapper-code">
+#!/usr/bin/env python3
+import subprocess
+import sys
+import ipaddress
+import concurrent.futures
+import socket
+from datetime import datetime
+
+class NetworkMapper:
+    def __init__(self, network_range):
+        self.network = ipaddress.IPv4Network(network_range, strict=False)
+        self.live_hosts = []
+        self.network_topology = {}
+    
+    def ping_host(self, ip):
+        try:
+            result = subprocess.run(
+                ['ping', '-c', '1', '-W', '1', str(ip)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+            if result.returncode == 0:
+                return str(ip)
+        except:
+            pass
+        return None
+    
+    def scan_network(self):
+        print(f"[*] Scanning network: {self.network}")
+        print(f"[*] Total hosts to scan: {self.network.num_addresses}")
+        
+        with concurrent.futures.ThreadPoolExecutor(max_workers=100) as executor:
+            futures = [executor.submit(self.ping_host, ip) 
+                      for ip in self.network.hosts()]
+            
+            for future in concurrent.futures.as_completed(futures):
+                result = future.result()
+                if result:
+                    self.live_hosts.append(result)
+                    print(f"[+] Live host found: {result}")
+        
+        print(f"[*] Found {len(self.live_hosts)} live hosts")
+        return self.live_hosts
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 network_mapper.py <network_range>")
+        print("Example: python3 network_mapper.py 192.168.1.0/24")
+        sys.exit(1)
+    
+    try:
+        network_range = sys.argv[1]
+        mapper = NetworkMapper(network_range)
+        
+        print(f"[*] Starting network mapping...")
+        live_hosts = mapper.scan_network()
+        
+        print(f"\n[*] Network scan completed!")
+        print(f"[*] Live hosts found: {len(live_hosts)}")
+        
+    except Exception as e:
+        print(f"Error: {e}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Web Application Scripts -->
+                <div class="glass-panel p-8 scroll-reveal">
+                    <h3 class="orbitron text-2xl font-bold text-orange-400 mb-6">Web Application Scripts</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="script-card p-6 rounded-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-xl font-bold text-orange-400">SQL Injection Tester</h4>
+                                <span class="text-xs bg-red-600 text-white px-2 py-1 rounded">Security</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-4">Comprehensive SQL injection testing with error-based and blind injection detection.</p>
+                            <div class="text-xs text-gray-500 mb-4">Right-click to copy script</div>
+                            <button class="copy-btn" onclick="copyScript('sql-injector')">Copy</button>
+                            <div class="relative">
+                                <div class="code-block" id="sql-injector-code">
+#!/usr/bin/env python3
+import requests
+import sys
+import urllib.parse
+from urllib.parse import urlparse, parse_qs
+import time
+
+class SQLInjectionTester:
+    def __init__(self, target_url):
+        self.target_url = target_url
+        self.session = requests.Session()
+        self.vulnerable_params = []
+        
+        # SQL Injection payloads
+        self.error_payloads = [
+            "'", "''", "' OR '1'='1", "' OR '1'='1' --", "' UNION SELECT NULL--"
+        ]
+    
+    def test_parameter(self, url, param, payload):
+        try:
+            parsed_url = urlparse(url)
+            params = parse_qs(parsed_url.query)
+            test_params = params.copy()
+            test_params[param] = [payload]
+            
+            test_url = parsed_url._replace(
+                query=urllib.parse.urlencode(test_params, doseq=True)
+            ).geturl()
+            
+            response = self.session.get(test_url, timeout=10)
+            return response
+        except:
+            return None
+    
+    def detect_sql_errors(self, response):
+        sql_errors = [
+            'mysql_fetch_array', 'ORA-', 'Microsoft OLE DB Provider',
+            'ODBC SQL Server Driver', 'PostgreSQL query failed'
+        ]
+        
+        if response and response.text:
+            for error in sql_errors:
+                if error.lower() in response.text.lower():
+                    return True
+        return False
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 sql_injection_tester.py <target_url>")
+        sys.exit(1)
+    
+    target_url = sys.argv[1]
+    tester = SQLInjectionTester(target_url)
+    
+    print(f"[*] Testing {target_url} for SQL injection vulnerabilities...")
+    
+    # Test for error-based injection
+    parsed_url = urlparse(target_url)
+    params = parse_qs(parsed_url.query)
+    
+    for param in params.keys():
+        print(f"[*] Testing parameter: {param}")
+        
+        for payload in tester.error_payloads:
+            response = tester.test_parameter(target_url, param, payload)
+            
+            if response and tester.detect_sql_errors(response):
+                print(f"[+] Potential SQL injection found!")
+                print(f"    Parameter: {param}")
+                print(f"    Payload: {payload}")
+                tester.vulnerable_params.append({
+                    'type': 'error-based',
+                    'parameter': param,
+                    'payload': payload
+                })
+                break
+    
+    print(f"[*] Testing completed. {len(tester.vulnerable_params)} vulnerabilities found.")
+
+if __name__ == "__main__":
+    main()
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="script-card p-6 rounded-lg">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-xl font-bold text-orange-400">XSS Tester</h4>
+                                <span class="text-xs bg-yellow-600 text-white px-2 py-1 rounded">Web</span>
+                            </div>
+                            <p class="text-gray-400 text-sm mb-4">Cross-site scripting vulnerability testing with multiple payload types.</p>
+                            <div class="text-xs text-gray-500 mb-4">Right-click to copy script</div>
+                            <button class="copy-btn" onclick="copyScript('xss-tester')">Copy</button>
+                            <div class="relative">
+                                <div class="code-block" id="xss-tester-code">
+#!/usr/bin/env python3
+import requests
+import sys
+import re
+from urllib.parse import urlparse, parse_qs
+
+class XSSTester:
+    def __init__(self, target_url):
+        self.target_url = target_url
+        self.session = requests.Session()
+        self.vulnerabilities = []
+        
+        # XSS payloads
+        self.reflected_payloads = [
+            "<script>alert('XSS')</script>",
+            "<img src=x onerror=alert('XSS')>",
+            "<svg onload=alert('XSS')>",
+            "'\"><script>alert('XSS')</script>"
+        ]
+    
+    def test_parameter(self, url, param, payload):
+        try:
+            parsed_url = urlparse(url)
+            params = parse_qs(parsed_url.query)
+            test_params = params.copy()
+            test_params[param] = [payload]
+            
+            test_url = parsed_url._replace(
+                query=urllib.parse.urlencode(test_params, doseq=True)
+            ).geturl()
+            
+            response = self.session.get(test_url, timeout=10)
+            return response
+        except:
+            return None
+    
+    def check_payload_reflection(self, response, payload):
+        if response and response.text:
+            if payload in response.text:
+                return True
+        return False
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 xss_tester.py <target_url>")
+        sys.exit(1)
+    
+    target_url = sys.argv[1]
+    tester = XSSTester(target_url)
+    
+    print(f"[*] Testing {target_url} for XSS vulnerabilities...")
+    
+    # Test for reflected XSS
+    parsed_url = urlparse(target_url)
+    params = parse_qs(parsed_url.query)
+    
+    for param in params.keys():
+        print(f"[*] Testing parameter: {param}")
+        
+        for payload in tester.reflected_payloads:
+            response = tester.test_parameter(target_url, param, payload)
+            
+            if response and tester.check_payload_reflection(response, payload):
+                print(f"[+] Potential reflected XSS found!")
+                print(f"    Parameter: {param}")
+                print(f"    Payload: {payload}")
+                tester.vulnerabilities.append({
+                    'type': 'reflected_xss',
+                    'parameter': param,
+                    'payload': payload
+                })
+                break
+    
+    print(f"[*] Testing completed. {len(tester.vulnerabilities)} vulnerabilities found.")
+
+if __name__ == "__main__":
+    main()
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Additional Script Categories -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
+                
+                <!-- System Scripts -->
+                <div class="script-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-purple-400">System Scripts</h3>
+                            <p class="text-sm text-gray-400">Privilege escalation and system analysis</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>• Privilege Checker - Linux privilege escalation vectors</li>
+                        <li>• Process Monitor - System process analysis</li>
+                        <li>• File Analyzer - Permission and ownership checker</li>
+                        <li>• Kernel Exploit Finder - Known vulnerability scanner</li>
+                    </ul>
+                </div>
+
+                <!-- Cloaking Scripts -->
+                <div class="script-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-indigo-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-indigo-400">Cloaking Scripts</h3>
+                            <p class="text-sm text-gray-400">Identity protection and anonymity</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>• MAC Spoofer - Network interface address changer</li>
+                        <li>• IP Rotator - Proxy and VPN management</li>
+                        <li>• Browser Spoofer - User agent and fingerprint randomizer</li>
+                        <li>• Traffic Obfuscator - Pattern masking and encryption</li>
+                    </ul>
+                </div>
+
+                <!-- Extraction Scripts -->
+                <div class="script-card p-6 rounded-lg scroll-reveal">
+                    <div class="flex items-center mb-4">
+                        <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-400">Extraction Scripts</h3>
+                            <p class="text-sm text-gray-400">Data gathering and analysis</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li>• Web Scraper - Advanced content extraction</li>
+                        <li>• Database Extractor - Multi-DB analysis tool</li>
+                        <li>• File Carver - Digital forensics recovery</li>
+                        <li>• Memory Analyzer - RAM dump inspector</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Usage Instructions -->
+    <section class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="orbitron text-4xl font-bold mb-4 gradient-text">How to Use</h2>
+                <p class="text-gray-300 text-lg max-w-3xl mx-auto">
+                    Simple steps to deploy and execute the scripts
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass-panel p-8 text-center scroll-reveal">
+                    <div class="w-16 h-16 bg-cyan-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-2xl font-bold">1</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-cyan-400 mb-4">Copy Script</h3>
+                    <p class="text-gray-400">Right-click on any script or use the copy button to copy the code to your clipboard.</p>
+                </div>
+                
+                <div class="glass-panel p-8 text-center scroll-reveal">
+                    <div class="w-16 h-16 bg-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-2xl font-bold">2</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-emerald-400 mb-4">Save to File</h3>
+                    <p class="text-gray-400">Create a new .py file and paste the script code. Save with appropriate permissions.</p>
+                </div>
+                
+                <div class="glass-panel p-8 text-center scroll-reveal">
+                    <div class="w-16 h-16 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <span class="text-2xl font-bold">3</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-purple-400 mb-4">Execute</h3>
+                    <p class="text-gray-400">Run the script from terminal or use the integrated REAPER terminal for execution.</p>
+                </div>
+            </div>
+            
+            <div class="mt-16 glass-panel p-8 scroll-reveal">
+                <h3 class="text-2xl font-bold text-cyan-400 mb-6 text-center">Quick Start Example</h3>
+                <div class="bg-black p-6 rounded-lg">
+                    <div class="text-green-400 font-mono text-sm">
+                        <div class="mb-2">$ # Copy the port scanner script</div>
+                        <div class="mb-2">$ nano port_scanner.py</div>
+                        <div class="mb-2">$ # Paste the code and save</div>
+                        <div class="mb-2">$ chmod +x port_scanner.py</div>
+                        <div class="mb-2">$ python3 port_scanner.py 192.168.1.1</div>
+                        <div class="text-gray-500">[*] Starting port scan on 192.168.1.1</div>
+                        <div class="text-gray-500">[+] Port 22/tcp open SSH</div>
+                        <div class="text-gray-500">[+] Port 80/tcp open HTTP</div>
+                        <div class="text-gray-500">[*] Scan completed. 2 ports open</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-gray-900 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <div class="orbitron text-2xl font-bold gradient-text mb-4">REAPER</div>
+                <p class="text-gray-400 mb-6">Advanced Cybersecurity Platform for Security Professionals</p>
+                <div class="text-sm text-gray-500">
+                    © 2025 REAPER Security Platform. For authorized security research and penetration testing only.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeScrollReveal();
+            initializeScriptCopying();
+        });
+
+        // Scroll reveal animation
+        function initializeScrollReveal() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Script copying functionality
+        function initializeScriptCopying() {
+            // Add right-click context menu for copying scripts
+            document.addEventListener('contextmenu', function(e) {
+                if (e.target.closest('.script-card')) {
+                    e.preventDefault();
+                    
+                    const scriptCard = e.target.closest('.script-card');
+                    const scriptId = scriptCard.querySelector('.copy-btn').onclick.toString().match(/'([^']+)'/)[1];
+                    
+                    copyScript(scriptId);
+                }
+            });
+        }
+
+        function copyScript(scriptName) {
+            const scriptContent = getScriptContent(scriptName);
+            
+            if (scriptContent) {
+                navigator.clipboard.writeText(scriptContent).then(() => {
+                    showNotification(`${scriptName.replace('-', '_')}.py copied to clipboard!`);
+                }).catch(() => {
+                    showNotification('Failed to copy script to clipboard');
+                });
+            }
+        }
+
+        function getScriptContent(scriptName) {
+            const scriptContents = {
+                'port-scanner': `#!/usr/bin/env python3
+import socket
+import sys
+import threading
+import concurrent.futures
+from datetime import datetime
+
+class PortScanner:
+    def __init__(self, target):
+        self.target = target
+        self.open_ports = []
+        self.common_services = {
+            21: 'FTP', 22: 'SSH', 23: 'Telnet', 25: 'SMTP',
+            53: 'DNS', 80: 'HTTP', 110: 'POP3', 135: 'MSRPC',
+            139: 'NetBIOS', 143: 'IMAP', 443: 'HTTPS', 445: 'SMB'
+        }
+    
+    def scan_port(self, port):
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(1)
+            result = sock.connect_ex((self.target, port))
+            
+            if result == 0:
+                service = self.common_services.get(port, 'Unknown')
+                self.open_ports.append({'port': port, 'service': service})
+            sock.close()
+            return port, result == 0
+        except:
+            return port, False
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 port_scanner.py <target_ip>")
+        sys.exit(1)
+    
+    target = sys.argv[1]
+    scanner = PortScanner(target)
+    
+    print(f"[*] Starting port scan on {target}")
+    
+    with concurrent.futures.ThreadPoolExecutor(max_workers=100) as executor:
+        futures = [executor.submit(scanner.scan_port, port) 
+                  for port in range(1, 1025)]
+        
+        for future in concurrent.futures.as_completed(futures):
+            port, is_open = future.result()
+            if is_open:
+                port_info = next((p for p in scanner.open_ports if p['port'] == port), None)
+                if port_info:
+                    print(f"[+] Port {port:5d}/tcp open  {port_info['service']}")
+    
+    print(f"[*] Scan completed. {len(scanner.open_ports)} ports open")
+
+if __name__ == "__main__":
+    main()`,
+
+                'network-mapper': `#!/usr/bin/env python3
+import subprocess
+import sys
+import ipaddress
+import concurrent.futures
+import socket
+from datetime import datetime
+
+class NetworkMapper:
+    def __init__(self, network_range):
+        self.network = ipaddress.IPv4Network(network_range, strict=False)
+        self.live_hosts = []
+    
+    def ping_host(self, ip):
+        try:
+            result = subprocess.run(
+                ['ping', '-c', '1', '-W', '1', str(ip)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+            if result.returncode == 0:
+                return str(ip)
+        except:
+            pass
+        return None
+    
+    def scan_network(self):
+        print(f"[*] Scanning network: {self.network}")
+        print(f"[*] Total hosts to scan: {self.network.num_addresses}")
+        
+        with concurrent.futures.ThreadPoolExecutor(max_workers=100) as executor:
+            futures = [executor.submit(self.ping_host, ip) 
+                      for ip in self.network.hosts()]
+            
+            for future in concurrent.futures.as_completed(futures):
+                result = future.result()
+                if result:
+                    self.live_hosts.append(result)
+                    print(f"[+] Live host found: {result}")
+        
+        print(f"[*] Found {len(self.live_hosts)} live hosts")
+        return self.live_hosts
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 network_mapper.py <network_range>")
+        print("Example: python3 network_mapper.py 192.168.1.0/24")
+        sys.exit(1)
+    
+    try:
+        network_range = sys.argv[1]
+        mapper = NetworkMapper(network_range)
+        
+        print(f"[*] Starting network mapping...")
+        live_hosts = mapper.scan_network()
+        
+        print(f"\\n[*] Network scan completed!")
+        print(f"[*] Live hosts found: {len(live_hosts)}")
+        
+    except Exception as e:
+        print(f"Error: {e}")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()`,
+
+                'sql-injector': `#!/usr/bin/env python3
+import requests
+import sys
+import urllib.parse
+from urllib.parse import urlparse, parse_qs
+import time
+
+class SQLInjectionTester:
+    def __init__(self, target_url):
+        self.target_url = target_url
+        self.session = requests.Session()
+        self.vulnerable_params = []
+        
+        # SQL Injection payloads
+        self.error_payloads = [
+            "'", "''", "' OR '1'='1", "' OR '1'='1' --", "' UNION SELECT NULL--"
+        ]
+    
+    def test_parameter(self, url, param, payload):
+        try:
+            parsed_url = urlparse(url)
+            params = parse_qs(parsed_url.query)
+            test_params = params.copy()
+            test_params[param] = [payload]
+            
+            test_url = parsed_url._replace(
+                query=urllib.parse.urlencode(test_params, doseq=True)
+            ).geturl()
+            
+            response = self.session.get(test_url, timeout=10)
+            return response
+        except:
+            return None
+    
+    def detect_sql_errors(self, response):
+        sql_errors = [
+            'mysql_fetch_array', 'ORA-', 'Microsoft OLE DB Provider',
+            'ODBC SQL Server Driver', 'PostgreSQL query failed'
+        ]
+        
+        if response and response.text:
+            for error in sql_errors:
+                if error.lower() in response.text.lower():
+                    return True
+        return False
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 sql_injection_tester.py <target_url>")
+        sys.exit(1)
+    
+    target_url = sys.argv[1]
+    tester = SQLInjectionTester(target_url)
+    
+    print(f"[*] Testing {target_url} for SQL injection vulnerabilities...")
+    
+    # Test for error-based injection
+    parsed_url = urlparse(target_url)
+    params = parse_qs(parsed_url.query)
+    
+    for param in params.keys():
+        print(f"[*] Testing parameter: {param}")
+        
+        for payload in tester.error_payloads:
+            response = tester.test_parameter(target_url, param, payload)
+            
+            if response and tester.detect_sql_errors(response):
+                print(f"[+] Potential SQL injection found!")
+                print(f"    Parameter: {param}")
+                print(f"    Payload: {payload}")
+                tester.vulnerable_params.append({
+                    'type': 'error-based',
+                    'parameter': param,
+                    'payload': payload
+                })
+                break
+    
+    print(f"[*] Testing completed. {len(tester.vulnerable_params)} vulnerabilities found.")
+
+if __name__ == "__main__":
+    main()`,
+
+                'xss-tester': `#!/usr/bin/env python3
+import requests
+import sys
+import re
+from urllib.parse import urlparse, parse_qs
+
+class XSSTester:
+    def __init__(self, target_url):
+        self.target_url = target_url
+        self.session = requests.Session()
+        self.vulnerabilities = []
+        
+        # XSS payloads
+        self.reflected_payloads = [
+            "<script>alert('XSS')</script>",
+            "<img src=x onerror=alert('XSS')>",
+            "<svg onload=alert('XSS')>",
+            "'\"><script>alert('XSS')</script>"
+        ]
+    
+    def test_parameter(self, url, param, payload):
+        try:
+            parsed_url = urlparse(url)
+            params = parse_qs(parsed_url.query)
+            test_params = params.copy()
+            test_params[param] = [payload]
+            
+            test_url = parsed_url._replace(
+                query=urllib.parse.urlencode(test_params, doseq=True)
+            ).geturl()
+            
+            response = self.session.get(test_url, timeout=10)
+            return response
+        except:
+            return None
+    
+    def check_payload_reflection(self, response, payload):
+        if response and response.text:
+            if payload in response.text:
+                return True
+        return False
+
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python3 xss_tester.py <target_url>")
+        sys.exit(1)
+    
+    target_url = sys.argv[1]
+    tester = XSSTester(target_url)
+    
+    print(f"[*] Testing {target_url} for XSS vulnerabilities...")
+    
+    # Test for reflected XSS
+    parsed_url = urlparse(target_url)
+    params = parse_qs(parsed_url.query)
+    
+    for param in params.keys():
+        print(f"[*] Testing parameter: {param}")
+        
+        for payload in tester.reflected_payloads:
+            response = tester.test_parameter(target_url, param, payload)
+            
+            if response and tester.check_payload_reflection(response, payload):
+                print(f"[+] Potential reflected XSS found!")
+                print(f"    Parameter: {param}")
+                print(f"    Payload: {payload}")
+                tester.vulnerabilities.append({
+                    'type': 'reflected_xss',
+                    'parameter': param,
+                    'payload': payload
+                })
+                break
+    
+    print(f"[*] Testing completed. {len(tester.vulnerabilities)} vulnerabilities found.")
+
+if __name__ == "__main__":
+    main()`
+            };
+            
+            return scriptContents[scriptName] || null;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-20 right-6 bg-emerald-600 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

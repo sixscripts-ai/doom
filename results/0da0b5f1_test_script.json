@@ -1,0 +1,13 @@
+{
+  "execution_id": "0da0b5f1",
+  "script_name": "test_script",
+  "script_type": "python",
+  "success": true,
+  "return_code": 0,
+  "stdout": "Hello from REAPER!\n",
+  "stderr": "",
+  "execution_time": 0.0136260986328125,
+  "timestamp": 1759405254.4063027,
+  "validation_warnings": [],
+  "parameters": {}
+}

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assault Scripts - REAPER Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #0d0d0d;
+            --secondary-bg: #1a1a1a;
+            --accent-cyan: #00d4ff;
+            --tactical-blue: #2d5a87;
+            --steel-gray: #4a5568;
+            --warning-amber: #ffab00;
+            --critical-red: #dc2626;
+            --success-emerald: #10b981;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        .terminal-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .matrix-bg {
+            background: linear-gradient(rgba(13, 13, 13, 0.9), rgba(0, 0, 0, 0.95)), url('resources/matrix-bg.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .glass-panel {
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(45, 90, 135, 0.3);
+            border-radius: 8px;
+        }
+        
+        .script-card {
+            background: rgba(26, 26, 26, 0.9);
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .script-card:hover {
+            border-color: var(--critical-red);
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-cyan);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-emerald);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, var(--accent-cyan), var(--tactical-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .filter-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: var(--critical-red);
+            color: white;
+        }
+        
+        .difficulty-easy { color: var(--success-emerald); }
+        .difficulty-medium { color: var(--warning-amber); }
+        .difficulty-hard { color: var(--critical-red); }
+        
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="orbitron text-2xl font-bold gradient-text">REAPER</a>
+                    <div class="status-indicator"></div>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-300 hover:text-cyan-400">Terminal</a>
+                    <a href="assault.html" class="nav-link text-cyan-400 font-medium">Assault</a>
+                    <a href="exploits.html" class="nav-link text-gray-300 hover:text-cyan-400">Exploits</a>
+                    <a href="cloaking.html" class="nav-link text-gray-300 hover:text-cyan-400">Cloaking</a>
+                    <a href="extraction.html" class="nav-link text-gray-300 hover:text-cyan-400">Extraction</a>
+                    <a href="knowledge.html" class="nav-link text-gray-300 hover:text-cyan-400">Knowledge</a>
+                    <a href="../scripts/" class="nav-link text-gray-300 hover:text-cyan-400">Scripts</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-gray-400">247 Scripts</div>
+                    <div class="status-indicator"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="matrix-bg pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <h1 class="orbitron text-5xl font-black mb-4 gradient-text">ASSAULT SCRIPTS</h1>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Professional-grade network testing and penetration tools for authorized security assessments
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="py-8 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-3">
+                    <button class="filter-btn active px-4 py-2 rounded-lg bg-red-600 text-white font-medium" data-filter="all">
+                        All Scripts
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-lg bg-gray-700 text-gray-300 hover:bg-gray-600 font-medium" data-filter="network">
+                        Network
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-lg bg-gray-700 text-gray-300 hover:bg-gray-600 font-medium" data-filter="web">
+                        Web
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-lg bg-gray-700 text-gray-300 hover:bg-gray-600 font-medium" data-filter="system">
+                        System
+                    </button>
+                    <button class="filter-btn px-4 py-2 rounded-lg bg-gray-700 text-gray-300 hover:bg-gray-600 font-medium" data-filter="wireless">
+                        Wireless
+                    </button>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <input type="text" id="search-input" placeholder="Search scripts..." class="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-red-500 focus:outline-none">
+                    <select class="px-4 py-2 bg-gray-800 border border-gray-600 rounded-lg text-white focus:border-red-500 focus:outline-none">
+                        <option value="">All Difficulties</option>
+                        <option value="easy">Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts Grid -->
+    <section class="py-20 bg-black">
+        <div class="max-w-7xl mx-auto px-6">
+            <div id="scripts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Network Scripts -->
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="network" data-difficulty="medium">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-medium font-medium">MEDIUM</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">Port Scanner Pro</h3>
+                    <p class="text-gray-400 text-sm mb-4">Advanced TCP/UDP port scanner with service detection and banner grabbing capabilities.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">Network</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">2 hours ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★★</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="port-scanner">
+                        Execute Script
+                    </button>
+                </div>
+
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="network" data-difficulty="easy">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-easy font-medium">EASY</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">Network Mapper</h3>
+                    <p class="text-gray-400 text-sm mb-4">Comprehensive network discovery and topology mapping with device identification.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">Network</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">1 day ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★☆</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="network-mapper">
+                        Execute Script
+                    </button>
+                </div>
+
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="network" data-difficulty="hard">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-hard font-medium">HARD</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">DDoS Simulator</h3>
+                    <p class="text-gray-400 text-sm mb-4">Advanced distributed denial of service testing with multiple attack vectors.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">Network</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">3 hours ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★★</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="ddos-simulator">
+                        Execute Script
+                    </button>
+                </div>
+
+                <!-- Web Scripts -->
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="web" data-difficulty="medium">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-medium font-medium">MEDIUM</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">Web Vuln Scanner</h3>
+                    <p class="text-gray-400 text-sm mb-4">Comprehensive web application vulnerability scanner with OWASP Top 10 coverage.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">Web</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">30 minutes ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★★</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="web-vuln-scanner">
+                        Execute Script
+                    </button>
+                </div>
+
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="web" data-difficulty="easy">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-easy font-medium">EASY</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">SQL Injector</h3>
+                    <p class="text-gray-400 text-sm mb-4">Automated SQL injection testing tool with database extraction capabilities.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">Web</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">4 hours ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★☆</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="sql-injector">
+                        Execute Script
+                    </button>
+                </div>
+
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="web" data-difficulty="hard">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15.586 13V12a1 1 0 011-1z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-hard font-medium">HARD</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">XSS Framework</h3>
+                    <p class="text-gray-400 text-sm mb-4">Advanced cross-site scripting framework with payload delivery and session hijacking.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">Web</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">1 hour ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★★</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="xss-framework">
+                        Execute Script
+                    </button>
+                </div>
+
+                <!-- System Scripts -->
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="system" data-difficulty="medium">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M7 2a2 2 0 00-2 2v12a2 2 0 002 2h6a2 2 0 002-2V4a2 2 0 00-2-2H7zm3 5a1 1 0 011 1v3a1 1 0 11-2 0V8a1 1 0 011-1z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-medium font-medium">MEDIUM</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">Privilege Escalator</h3>
+                    <p class="text-gray-400 text-sm mb-4">Automated privilege escalation testing for Windows and Linux systems.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">System</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">5 hours ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★☆</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="privilege-escalator">
+                        Execute Script
+                    </button>
+                </div>
+
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="system" data-difficulty="hard">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-4 4-4-4 4-4 .257-.257A6 6 0 1118 8zm-6-2a1 1 0 11-2 0 1 1 0 012 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-hard font-medium">HARD</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">Rootkit Hunter</h3>
+                    <p class="text-gray-400 text-sm mb-4">Advanced rootkit detection and removal tool with stealth malware analysis.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">System</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">6 hours ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★★</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="rootkit-hunter">
+                        Execute Script
+                    </button>
+                </div>
+
+                <!-- Wireless Scripts -->
+                <div class="script-card p-6 rounded-lg scroll-reveal" data-category="wireless" data-difficulty="medium">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M17.778 3.222a1 1 0 00-1.414 0L8 11.586 4.636 8.222a1 1 0 00-1.414 1.414l4 4a1 1 0 001.414 0l9-9a1 1 0 000-1.414zM6.536 13.192l-2.134-2.134a1 1 0 00-1.414 0 1 1 0 000 1.414l2.134 2.134a1 1 0 001.414 0 1 1 0 000-1.414z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="difficulty-medium font-medium">MEDIUM</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-red-400 mb-2">WiFi Cracker</h3>
+                    <p class="text-gray-400 text-sm mb-4">Advanced wireless network penetration testing with WPA/WPA2 cracking capabilities.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Category:</span>
+                            <span class="text-cyan-400">Wireless</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Updated:</span>
+                            <span class="text-green-400">7 hours ago</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Rating:</span>
+                            <span class="text-yellow-400">★★★★☆</span>
+                        </div>
+                    </div>
+                    <button class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded transition-colors execute-script" data-script="wifi-cracker">
+                        Execute Script
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-gray-900 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center">
+                <div class="orbitron text-2xl font-bold gradient-text mb-4">REAPER</div>
+                <p class="text-gray-400 mb-6">Advanced Cybersecurity Platform for Security Professionals</p>
+                <div class="text-sm text-gray-500">
+                    © 2025 REAPER Security Platform. For authorized security research and penetration testing only.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFilters();
+            initializeScrollReveal();
+            initializeScriptExecution();
+        });
+
+        // Filter functionality
+        function initializeFilters() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const searchInput = document.getElementById('search-input');
+            const scriptCards = document.querySelectorAll('.script-card');
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Update active button
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const filter = this.dataset.filter;
+                    
+                    scriptCards.forEach(card => {
+                        if (filter === 'all' || card.dataset.category === filter) {
+                            card.style.display = 'block';
+                            anime({
+                                targets: card,
+                                opacity: [0, 1],
+                                translateY: [20, 0],
+                                duration: 500,
+                                easing: 'easeOutQuart'
+                            });
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                scriptCards.forEach(card => {
+                    const title = card.querySelector('h3').textContent.toLowerCase();
+                    const description = card.querySelector('p').textContent.toLowerCase();
+                    
+                    if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Scroll reveal animation
+        function initializeScrollReveal() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Script execution simulation
+        function initializeScriptExecution() {
+            const executeButtons = document.querySelectorAll('.execute-script');
+            
+            executeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const scriptName = this.dataset.script;
+                    const originalText = this.textContent;
+                    
+                    // Show loading state
+                    this.textContent = 'Executing...';
+                    this.disabled = true;
+                    
+                    // Simulate execution
+                    setTimeout(() => {
+                        alert(`Script "${scriptName}" executed successfully!\n\nThis is a simulation. In a real environment, this would run the actual penetration testing script.`);
+                        
+                        // Reset button
+                        this.textContent = originalText;
+                        this.disabled = false;
+                        
+                        // Add to execution history (could be stored in localStorage)
+                        const execution = {
+                            script: scriptName,
+                            timestamp: new Date().toISOString(),
+                            status: 'completed'
+                        };
+                        
+                        console.log('Script execution:', execution);
+                    }, 2000);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

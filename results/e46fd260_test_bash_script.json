@@ -1,0 +1,13 @@
+{
+  "execution_id": "e46fd260",
+  "script_name": "test_bash_script",
+  "script_type": "bash",
+  "success": true,
+  "return_code": 0,
+  "stdout": "Hello from Bash!\nCurrent directory: /workspace/project\nDate: Thu Oct  2 11:33:50 UTC 2025\n",
+  "stderr": "",
+  "execution_time": 0.0028848648071289062,
+  "timestamp": 1759404830.5743942,
+  "validation_warnings": [],
+  "parameters": {}
+}
